@@ -379,23 +379,55 @@ function aggiornaObiettivi(uidX) {
   for (let c = 0; c < x.n; c++) { const td = document.getElementById(`obc-${uidX}-${c}`); if (td) { const o = obiettivoCol(e, x, c); td.innerHTML = o ? chipOb(o) : ""; } }
 }
 
+/* ---------- superset ----------
+   x.ss = true significa "collegato all'esercizio successivo". Esercizi consecutivi collegati formano un gruppo
+   (2 = superset, 3+ = triset/circuito). x.ssRec (sul primo del gruppo) = recupero dopo il giro. */
+function gruppi(arr) {
+  const g = []; let cur = [];
+  arr.forEach((x, i) => { cur.push(i); if (!(x.ss && i < arr.length - 1)) { g.push(cur); cur = []; } });
+  return g;
+}
+function etichetteSS(arr) {
+  const lab = {}; let k = 0;
+  gruppi(arr).forEach((g) => { if (g.length < 2) return; const L = String.fromCharCode(65 + (k++ % 26)); g.forEach((i, j) => { lab[i] = { L, tag: L + (j + 1), first: j === 0, last: j === g.length - 1, n: g.length }; }); });
+  return lab;
+}
+function nomeGruppo(n) { return n === 2 ? "Superset" : n === 3 ? "Triset" : "Circuito"; }
+function sposta(i, dir) {
+  const arr = scheda.esercizi, j = i + dir;
+  if (j < 0 || j >= arr.length) return;
+  const g = gruppi(arr), gi = g.findIndex((q) => q.includes(i));
+  if (g[gi].includes(j)) { // dentro lo stesso superset: scambia gli esercizi, i collegamenti restano al loro posto
+    const a = arr[i], b = arr[j], sa = a.ss, sb = b.ss, ra = a.ssRec, rb = b.ssRec;
+    arr[i] = b; arr[j] = a; arr[i].ss = sa; arr[j].ss = sb; arr[i].ssRec = ra; arr[j].ssRec = rb; return;
+  }
+  const gj = gi + dir; [g[gi], g[gj]] = [g[gj], g[gi]]; // il superset si sposta come un blocco unico
+  scheda.esercizi = g.flat().map((k) => arr[k]);
+}
+function normalizzaSS() { const a = scheda.esercizi; if (a.length) a[a.length - 1].ss = false; }
+
 function viewScheda() {
   const s = scheda;
+  const lab = etichetteSS(s.esercizi);
   const blocchi = s.esercizi.map((x, i) => {
-    const e = byId(x.exId);
-    if (!e) return `<div class="ex"><b>Esercizio non trovato</b><button class="btn sm danger" data-act="togli" data-uid="${x.uid}">Rimuovi</button></div>`;
+    const e = byId(x.exId), l = lab[i];
+    const link = i < s.esercizi.length - 1 ? `<div class="ss-link${x.ss ? " on" : ""}"><button class="btn sm ${x.ss ? "ss-on" : "ghost"}" data-act="ss" data-uid="${x.uid}" aria-pressed="${x.ss ? "true" : "false"}" title="${x.ss ? "Separa questi due esercizi" : `Esegui l'esercizio ${i + 1} e il ${i + 2} uno dopo l'altro, senza pausa`}">${x.ss ? `<span aria-hidden="true">⛓</span> Sciogli superset` : `<span aria-hidden="true">＋</span> Unisci in superset`}</button></div>` : "";
+    const apri = l && l.first ? `<div class="ss-grp"><div class="ss-head"><b>${nomeGruppo(l.n)} ${l.L}</b><span>Esegui ${l.L}1${l.n > 2 ? "…" : " e "}${l.L}${l.n} di seguito, senza pausa tra un esercizio e l'altro; recupera alla fine del giro.</span>
+      <label>Recupero dopo il giro <input type="text" id="ssrec-${x.uid}" data-ssrec="${x.uid}" value="${esc(x.ssRec || "")}" placeholder="Es. 90 s" style="width:110px"></label></div>` : "";
+    const chiudi = l && l.last ? `</div>` : "";
+    if (!e) return `${apri}<div class="ex"><b>Esercizio non trovato</b><button class="btn sm danger" data-act="togli" data-uid="${x.uid}">Rimuovi</button></div>${l && !l.last ? link : ""}${chiudi}${l && l.last ? link : (l ? "" : link)}`;
     const cols = Array.from({ length: x.n }, (_, c) => `${x.periodo === "Mesi" ? "Mese" : "Sett."} ${c + 1}`);
     const righe = RIGHE.filter((r) => x.righe[r.key]);
-    return `<section class="ex" data-uid="${x.uid}">
+    return `${apri}<section class="ex" data-uid="${x.uid}">
       <div class="ex-top">
         ${imgPair(e)}
-        <div style="min-width:0"><div class="ex-num">Esercizio ${i + 1}</div><h3 style="font-size:19px">${esc(e.nome)}</h3><div class="alias">${esc(e.alias || "")}</div>
+        <div style="min-width:0"><div class="ex-num">Esercizio ${i + 1}${l ? ` <span class="ss-tag">${l.tag}</span>` : ""}</div><h3 style="font-size:19px">${esc(e.nome)}</h3><div class="alias">${esc(e.alias || "")}</div>
           <div class="ob-row" id="ob-${x.uid}" aria-live="polite">${badgeOb(e, x)}</div>
           <p class="ex-desc">${esc(e.descrizione)}</p>
           <ul class="ex-cue">${(e.cue || []).map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>
         <div class="ex-ctrl">
-          <button class="btn sm" data-act="su" data-uid="${x.uid}" ${i === 0 ? "disabled" : ""} aria-label="Sposta su">↑</button>
-          <button class="btn sm" data-act="giu" data-uid="${x.uid}" ${i === s.esercizi.length - 1 ? "disabled" : ""} aria-label="Sposta giù">↓</button>
+          <button class="btn sm" data-act="su" data-uid="${x.uid}" ${i === 0 ? "disabled" : ""} aria-label="Sposta su" title="${l ? "Dentro il superset cambia l'ordine; dal primo esercizio sposta tutto il superset" : "Sposta su"}">↑</button>
+          <button class="btn sm" data-act="giu" data-uid="${x.uid}" ${i === s.esercizi.length - 1 ? "disabled" : ""} aria-label="Sposta giù" title="${l ? "Dentro il superset cambia l'ordine; dall'ultimo esercizio sposta tutto il superset" : "Sposta giù"}">↓</button>
           <button class="btn sm" data-act="apri" data-id="${e.id}">Info</button>
           <button class="btn sm danger" data-act="togli" data-uid="${x.uid}">Rimuovi</button>
         </div>
@@ -411,7 +443,7 @@ function viewScheda() {
         <tr class="ob-tr"><th>Obiettivo (automatico)</th>${cols.map((_, c) => { const o = obiettivoCol(e, x, c); return `<td id="obc-${x.uid}-${c}">${o ? chipOb(o) : ""}</td>`; }).join("")}</tr>
       </tbody></table></div>` : ""}
       <label class="field"><span>Indicazioni per questo esercizio</span><input type="text" id="nota-${x.uid}" data-nota="${x.uid}" value="${esc(x.nota)}" placeholder="Es. aumenta il carico del 5% se RPE ≤ 7 su tutte le serie"></label>
-    </section>`;
+    </section>${l && !l.last ? link : ""}${chiudi}${!l || l.last ? link : ""}`;
   }).join("");
   return `
     <div class="sheet-bar"><h1>Scheda paziente</h1>
@@ -508,13 +540,17 @@ function viewImpostazioni() {
 /* ---------- stampa ---------- */
 function buildPrint() {
   const s = scheda;
+  const lab = etichetteSS(s.esercizi);
   const ex = s.esercizi.map((x, i) => {
-    const e = byId(x.exId); if (!e) return "";
+    const e = byId(x.exId), l = lab[i];
+    const apri = l && l.first ? `<div class="pr-ss"><div class="pr-ss-h"><b>${nomeGruppo(l.n)} ${l.L}</b> · esegui ${Array.from({ length: l.n }, (_, k) => l.L + (k + 1)).join(", ").replace(/, ([^,]*)$/, " e $1")} di seguito, senza pausa tra gli esercizi; recupera alla fine del giro${x.ssRec ? `: <b>${esc(x.ssRec)}</b>` : ""}.</div>` : "";
+    const chiudi = l && l.last ? `</div>` : "";
+    if (!e) return apri + chiudi;
     const im = immagini(e);
     const cols = Array.from({ length: x.n }, (_, c) => `${x.periodo === "Mesi" ? "Mese" : "Sett."} ${c + 1}`);
     const righe = RIGHE.filter((r) => x.righe[r.key]);
-    return `<section class="pr-ex">
-      <h2><span class="n">${i + 1}</span><span>${esc(e.nome)}</span><small>${esc(e.alias || "")}</small></h2>
+    return `${apri}<section class="pr-ex">
+      <h2><span class="n">${i + 1}</span>${l ? `<span class="pr-ss-tag">${l.tag}</span>` : ""}<span>${esc(e.nome)}</span><small>${esc(e.alias || "")}</small></h2>
       ${obiettiviEsercizio(e, x).length ? `<div class="ob-row">${badgeOb(e, x)}</div>` : ""}
       <div class="pr-body">
         <div class="pr-imgs ${im && im.length > 1 ? "" : "one"}">${im ? im.map((src) => `<img src="${esc(src)}" alt="">`).join("") : placeholder(e)}</div>
@@ -526,7 +562,7 @@ function buildPrint() {
       </div>
       ${righe.length ? `<table class="pr-tab"><thead><tr><th></th>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${righe.map((r) => `<tr><th>${esc(r.label.split(" (")[0])}</th>${cols.map((_, c) => `<td>${esc(((x.celle[r.key] || [])[c]) || "")}</td>`).join("")}</tr>`).join("")}${obiettiviEsercizio(e, x).length ? `<tr><th>Obiettivo</th>${cols.map((_, c) => { const o = obiettivoCol(e, x, c); return `<td>${o ? chipOb(o) : ""}</td>`; }).join("")}</tr>` : ""}</tbody></table>` : ""}
       ${x.nota ? `<div class="pr-exnote">${esc(x.nota)}</div>` : ""}
-    </section>`;
+    </section>${chiudi}`;
   }).join("");
   const usaRpe = s.esercizi.some((x) => x.righe.rpe || x.righe.tempo || (byId(x.exId) && obiettiviEsercizio(byId(x.exId), x).length));
   $("#print-root").innerHTML = `<div class="pr">
@@ -618,10 +654,17 @@ document.addEventListener("click", async (ev) => {
       if (t.dataset.conferma !== "1") { t.dataset.conferma = "1"; t.textContent = "Conferma eliminazione"; return; }
       custom.nuovi = custom.nuovi.filter((x) => x.id !== id); store.set("custom", custom); closeDlg(); render(); toast("Esercizio eliminato"); break;
     case "rimuovi-foto": delete FOTO[id]; await idb.del("foto:" + id); dettaglio(id); render(); break;
-    case "togli": scheda.esercizi = scheda.esercizi.filter((x) => x.uid !== t.dataset.uid); salvaBozza(); render(); break;
+    case "togli": {
+      const arr = scheda.esercizi, i = arr.findIndex((x) => x.uid === t.dataset.uid); if (i < 0) break;
+      if (i > 0 && !arr[i].ss) arr[i - 1].ss = false; // se era l'ultimo del superset, il precedente non si aggancia all'esercizio dopo
+      if (arr[i].ssRec && arr[i].ss && arr[i + 1] && !arr[i + 1].ssRec && !(i > 0 && arr[i - 1].ss)) arr[i + 1].ssRec = arr[i].ssRec;
+      arr.splice(i, 1); normalizzaSS(); salvaBozza(); render(); break; }
     case "su": case "giu": {
-      const i = scheda.esercizi.findIndex((x) => x.uid === t.dataset.uid); const j = a === "su" ? i - 1 : i + 1;
-      if (j < 0 || j >= scheda.esercizi.length) return; const arr = scheda.esercizi; [arr[i], arr[j]] = [arr[j], arr[i]]; salvaBozza(); render(); break; }
+      const i = scheda.esercizi.findIndex((x) => x.uid === t.dataset.uid);
+      sposta(i, a === "su" ? -1 : 1); normalizzaSS(); salvaBozza(); render(); break; }
+    case "ss": {
+      const x = trova(t.dataset.uid); x.ss = !x.ss; normalizzaSS(); salvaBozza(); render();
+      toast(x.ss ? "Esercizi uniti in superset" : "Superset sciolto"); break; }
     case "copia-col": {
       const x = trova(t.dataset.uid); RIGHE.forEach((r) => { const c = x.celle[r.key] || []; if (c[0]) { x.celle[r.key] = Array.from({ length: x.n }, (_, k) => c[k] || c[0]); } });
       salvaBozza(); render(); break; }
@@ -659,6 +702,7 @@ document.addEventListener("input", (ev) => {
   const t = ev.target;
   if (t.id === "cerca") { cerca = t.value; const pos = t.selectionStart; render(); const n = $("#cerca"); n.focus(); n.setSelectionRange(pos, pos); return; }
   if (t.dataset.cella) { const x = trova(t.dataset.cella); (x.celle[t.dataset.r] = x.celle[t.dataset.r] || [])[+t.dataset.c] = t.value; salvaBozza(); aggiornaObiettivi(t.dataset.cella); return; }
+  if (t.dataset.ssrec) { trova(t.dataset.ssrec).ssRec = t.value; salvaBozza(); return; }
   if (t.dataset.nota) { trova(t.dataset.nota).nota = t.value; salvaBozza(); aggiornaObiettivi(t.dataset.nota); return; }
   if (t.dataset.s) { scheda[t.dataset.s] = t.value; salvaBozza(); return; }
   if (t.dataset.profNome) { const p = professionisti.find((q) => q.id === t.dataset.profNome); if (p && t.value.trim()) { p.nome = t.value.trim(); salvaProf(); aggiornaProfBtn(); } return; }
