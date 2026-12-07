@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FISIOEXERCISE</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0D5C53">
-<link rel="icon" href="icon-192.png" type="image/png">
+<meta name="theme-color" content="#8E3B46">
+<link rel="icon" href="logo/nc-icona.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,33 +15,41 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,400&display=swap">
 <style>
 /* Layout: barra superiore con schede; esercizi = colonna filtri + griglia; scheda = blocchi esercizio impilati con tabella di progressione */
 :root{
-  --bg:#EEF2F1; --surface:#FFFFFF; --ink:#15211F; --muted:#566763; --line:#D4DDDA;
-  --accent:#0D5C53; --accent-ink:#FFFFFF; --accent-soft:#DCEDE9; --warn:#A8452A; --warn-soft:#F7E6DF; --brand-warm:#C2573A;
-  --chip:#E6ECEA; --shadow:0 1px 2px rgba(10,40,35,.06),0 4px 14px rgba(10,40,35,.06);
-  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
-  --f-body:"Public Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  /* Palette NC Fisioterapia: rosso velato #8E3B46, salvia #5E9483, inchiostro #2A2326, crema #F4EFEA */
+  --bg:#F4EFEA; --surface:#FFFFFF; --ink:#2A2326; --muted:#6E6466; --line:#E3D9D3;
+  --accent:#8E3B46; --accent-ink:#FFFFFF; --accent-soft:#F3E4E4; --warn:#B0412E; --warn-soft:#F8E5DF; --brand-warm:#5E9483;
+  --chip:#EFE8E3; --shadow:0 1px 2px rgba(42,35,38,.05),0 6px 18px rgba(42,35,38,.06);
+  --hdr-bg:#8E3B46; --hdr-bg2:#7A303B; --hdr-ink:#F4EFEA; --hdr-sage:#B5DACB; --hdr-c:#F4EFEA;
+  --f-display:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
   --r:10px;
   --o-forza-bg:#F6DCD6; --o-forza-fg:#8A2E1C; --o-potenza-bg:#FBE7C6; --o-potenza-fg:#7A4A05; --o-iper-bg:#E5DDF4; --o-iper-fg:#4B3486; --o-cap-bg:#D8EBE7; --o-cap-fg:#0D5C53; --o-plio-bg:#D9E6F7; --o-plio-fg:#1F4E8C; --o-prop-bg:#E3ECF6; --o-prop-fg:#3E5C80; --o-mob-bg:#E6ECEA; --o-mob-fg:#3D4D49;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0F1514; --surface:#171F1E; --ink:#E4ECEA; --muted:#93A4A0; --line:#2B3735;
-  --accent:#5FC3B3; --accent-ink:#0B1F1C; --accent-soft:#1B3330; --warn:#E58C6C; --warn-soft:#3A221B; --brand-warm:#E58C6C;
-  --chip:#222C2A; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+  --bg:#1A1517; --surface:#241D20; --ink:#F4EFEA; --muted:#B3A7A9; --line:#3B3134;
+  --accent:#C9737B; --accent-ink:#1A1517; --accent-soft:#3D262B; --warn:#E58C6C; --warn-soft:#3A221B; --brand-warm:#8FC2B1;
+  --chip:#2E2629; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+  --hdr-bg:#6E2C36; --hdr-bg2:#521F28; --hdr-ink:#F4EFEA; --hdr-sage:#8FC2B1; --hdr-c:#F4EFEA;
   --o-forza-bg:#4A2219; --o-forza-fg:#F4B7A8; --o-potenza-bg:#47330F; --o-potenza-fg:#F3CF8C; --o-iper-bg:#2F2648; --o-iper-fg:#CFC0F2; --o-cap-bg:#1B3330; --o-cap-fg:#8FD9CB; --o-plio-bg:#1C2D45; --o-plio-fg:#A9C8F0; --o-prop-bg:#22303F; --o-prop-fg:#B9CBE0; --o-mob-bg:#26302E; --o-mob-fg:#C4D0CD; } }
 :root[data-theme="dark"]{
-  --bg:#0F1514; --surface:#171F1E; --ink:#E4ECEA; --muted:#93A4A0; --line:#2B3735;
-  --accent:#5FC3B3; --accent-ink:#0B1F1C; --accent-soft:#1B3330; --warn:#E58C6C; --warn-soft:#3A221B; --brand-warm:#E58C6C;
-  --chip:#222C2A; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+  --bg:#1A1517; --surface:#241D20; --ink:#F4EFEA; --muted:#B3A7A9; --line:#3B3134;
+  --accent:#C9737B; --accent-ink:#1A1517; --accent-soft:#3D262B; --warn:#E58C6C; --warn-soft:#3A221B; --brand-warm:#8FC2B1;
+  --chip:#2E2629; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+  --hdr-bg:#6E2C36; --hdr-bg2:#521F28; --hdr-ink:#F4EFEA; --hdr-sage:#8FC2B1; --hdr-c:#F4EFEA;
   --o-forza-bg:#4A2219; --o-forza-fg:#F4B7A8; --o-potenza-bg:#47330F; --o-potenza-fg:#F3CF8C; --o-iper-bg:#2F2648; --o-iper-fg:#CFC0F2; --o-cap-bg:#1B3330; --o-cap-fg:#8FD9CB; --o-plio-bg:#1C2D45; --o-plio-fg:#A9C8F0; --o-prop-bg:#22303F; --o-prop-fg:#B9CBE0; --o-mob-bg:#26302E; --o-mob-fg:#C4D0CD; }
 
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);-webkit-text-size-adjust:100%}
+/* Filigrana: simbolo NC leggerissimo sullo sfondo, fermo mentre si scorre */
+#app-ui::before{content:"";position:fixed;z-index:-1;right:-6vmin;bottom:-8vmin;width:min(78vmin,640px);aspect-ratio:180/170;background:url("logo/nc-filigrana.svg") center/contain no-repeat;opacity:.045;pointer-events:none}
+:root[data-theme="dark"] #app-ui::before{opacity:.05;filter:brightness(2.2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #app-ui::before{opacity:.05;filter:brightness(2.2)}}
 img{max-width:100%}
 [hidden]{display:none!important}
 h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;line-height:1.15;text-wrap:balance;margin:0}
@@ -49,25 +58,41 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
-/* Top bar */
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:10px}
-.brand{display:flex;align-items:baseline;gap:8px;margin-right:auto}
-.brand b{font-family:var(--f-display);font-size:22px;letter-spacing:-.01em;color:var(--accent)}
-/* Logo: FISIOEXERCISE con la X normale della scritta dentro un mirino aperto arancio (la scritta passa nelle aperture laterali) e punto al centro */
-.wm{white-space:nowrap}
-.wm .wm-a{color:var(--ink)}
-.wm .wm-b{color:var(--accent)}
-.wm svg{display:inline-block;height:1.24em;width:.598em;vertical-align:-.29em;overflow:visible}
-.wm .wm-x{fill:var(--accent);font-family:var(--f-display);font-weight:700}
-.wm .wm-ring{fill:none;stroke:var(--brand-warm);stroke-linecap:round}
-.wm .wm-dot{fill:var(--brand-warm)}
-.brand span{color:var(--muted);font-size:13px}
+/* Top bar: fascia rosso velato del brand NC Fisioterapia, simbolo NC + omino salvia, filigrana dell'anello a destra */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--hdr-bg)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:linear-gradient(115deg,var(--hdr-bg) 0%,var(--hdr-bg) 55%,var(--hdr-bg2) 100%);color:var(--hdr-ink);overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.08),0 6px 20px rgba(80,25,35,.18)}
+.top-fil{position:absolute;right:-40px;top:50%;width:260px;height:260px;transform:translateY(-38%);opacity:.09;pointer-events:none}
+.top-fil path,.top-fil circle{fill:none;stroke:var(--hdr-ink);stroke-linecap:round;stroke-linejoin:round}
+.top-fil circle{fill:var(--hdr-ink);stroke:none}
+.top .wrap{position:relative;display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-block:14px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0}
+.nc-sym{width:56px;height:53px;flex:none;overflow:visible}
+.nc-sym .c{fill:none;stroke:var(--hdr-c);stroke-width:14;stroke-linecap:round}
+.nc-sym .n{fill:none;stroke:var(--hdr-ink);stroke-width:17;stroke-linecap:round;stroke-linejoin:round}
+.nc-sym .m{fill:none;stroke:var(--hdr-sage);stroke-width:7.12;stroke-linecap:round;stroke-linejoin:round}
+.nc-sym .h{fill:var(--hdr-sage)}
+.brand-sep{width:1px;align-self:stretch;margin:4px 2px;background:rgba(244,239,234,.28)}
+.brand-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.brand .wm{font-family:var(--f-display);font-size:25px;line-height:1;letter-spacing:.01em}
+.brand-sub{font-size:11px;line-height:1;letter-spacing:.3em;text-transform:uppercase;color:rgba(244,239,234,.82);white-space:nowrap}
+.brand-sub b{font-size:inherit;font-weight:800;letter-spacing:.06em;color:var(--hdr-ink);margin-right:.35em}
+/* Nome app: FISIOEXERCISE, X dentro un mirino aperto salvia (la scritta passa nelle aperture laterali) con punto al centro */
+.wm{white-space:nowrap;font-weight:800}
+.wm .wm-a{color:var(--hdr-ink);font-weight:300;letter-spacing:.04em}
+.wm .wm-b{color:var(--hdr-ink)}
+.wm svg{display:inline-block;height:1.24em;width:.64em;vertical-align:-.29em;overflow:visible}
+.wm .wm-x{fill:var(--hdr-ink);font-family:var(--f-display);font-weight:800}
+.wm .wm-ring{fill:none;stroke:var(--hdr-sage);stroke-linecap:round}
+.wm .wm-dot{fill:var(--hdr-sage)}
+.top .btn{background:rgba(244,239,234,.12);border-color:rgba(244,239,234,.3);color:var(--hdr-ink)}
+.top .btn:hover{background:rgba(244,239,234,.2);border-color:rgba(244,239,234,.6)}
+.top .btn.primary{background:var(--hdr-sage);border-color:var(--hdr-sage);color:#1F2B27}
+.top :focus-visible{outline-color:var(--hdr-sage)}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tab{border:0;background:transparent;padding:8px 12px;border-radius:8px;color:var(--muted);font-weight:700}
-.tab[aria-selected="true"]{background:var(--accent-soft);color:var(--ink)}
-.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-size:12px;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
+.tab{border:0;background:transparent;padding:8px 13px;border-radius:999px;color:rgba(244,239,234,.8);font-weight:600;letter-spacing:.01em;transition:background .15s,color .15s}
+.tab:hover{color:var(--hdr-ink);background:rgba(244,239,234,.1)}
+.tab[aria-selected="true"]{background:var(--hdr-ink);color:var(--hdr-bg);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--hdr-sage);color:#1F2B27;font-size:12px;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
 
 main.wrap{padding-block:20px 60px}
 
@@ -206,60 +231,81 @@ table.prog input:focus{background:var(--accent-soft);outline:none}
 .li .t span{color:var(--muted);font-size:13px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;max-width:760px}
 .panel+.panel{margin-top:16px}
-.logo-prev{max-height:70px;max-width:240px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px}
+.logo-prev{max-height:60px;max-width:240px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px}
 .note{font-size:13px;color:var(--muted)}
 
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;z-index:50;max-width:calc(100vw - 32px)}
 
 /* ---------- STAMPA / PDF ---------- */
-#print-root{display:none}
+#print-root{display:none;position:relative;isolation:isolate}
+.pr-wm{position:absolute;z-index:-1;left:50%;top:150mm;width:130mm;transform:translate(-50%,-50%);opacity:.05;pointer-events:none}
 body.preview #app-ui{display:none}
 body.preview #print-root{display:block;background:#fff;color:#111;max-width:210mm;margin:0 auto;padding:14mm 12mm;box-shadow:var(--shadow)}
 body.preview .preview-bar{display:flex}
 .preview-bar{display:none;position:sticky;top:env(safe-area-inset-top,0px);z-index:9;gap:8px;justify-content:center;padding:10px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .pr{font:10.5pt/1.4 var(--f-body);color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.pr h1,.pr h2,.pr h3{color:#0D5C53}
-.pr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid #0D5C53;padding-bottom:8px;margin-bottom:10px}
-.pr-logo img{max-height:22mm;max-width:70mm;object-fit:contain}
-.pr-logo .txt{font-family:var(--f-display);font-size:20pt;font-weight:700;color:#0D5C53}
-.pr-studio{text-align:right;font-size:9pt;color:#444;white-space:pre-line}
-.pr-paz{display:grid;grid-template-columns:2fr 1fr;gap:4px 16px;margin-bottom:8px}
-.pr-paz div span{display:block;font-size:7.5pt;text-transform:uppercase;letter-spacing:.06em;color:#666}
-.pr-paz div b{font-size:11pt}
+.pr h1,.pr h2,.pr h3{color:#8E3B46}
+/* Intestazione: richiama la carta intestata NC (fascia inchiostro #2A2326 + filetto rosso velato #8E3B46, filigrana dell'anello) */
+.pr-head{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:8mm;padding:6mm 7mm;border-radius:3mm 3mm 0 0}
+.pr-head.scura{background:#2A2326;color:#F4EFEA}
+.pr-head.classica{background:#fff;color:#2A2326;padding:2mm 1mm 4mm}
+.pr-fil{position:absolute;right:-14mm;top:-22mm;width:62mm;height:62mm;pointer-events:none}
+.pr-fil path{fill:none;stroke-width:14;stroke-linecap:round}
+.pr-head.scura .pr-fil path{stroke:#C9737B;opacity:.16}
+.pr-head.classica .pr-fil{display:none}
+.pr-logo{position:relative;flex:none}
+.pr-logo-nc{display:block;height:23mm;width:auto;margin-left:-4mm}
+.pr-logo-own{display:block;max-height:18mm;max-width:70mm;object-fit:contain}
+.pr-head.scura .pr-logo-own{background:#F4EFEA;border-radius:2mm;padding:2mm}
+.pr-studio{position:relative;text-align:right;font-size:8.5pt;line-height:1.45}
+.pr-kicker{font-size:7.5pt;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:#C9737B;margin-bottom:1.2mm}
+.pr-head.classica .pr-kicker{color:#8E3B46}
+.pr-prof{font-size:12pt;font-weight:700;letter-spacing:.01em}
+.pr-cont{margin-top:1mm;color:#B9AFAA}
+.pr-head.classica .pr-cont{color:#6E6466}
+.pr-filetto{height:1.1mm;background:linear-gradient(90deg,#8E3B46 0 82%,#5E9483 82%);margin-bottom:5mm}
+.pr-filetto.classica{height:.8mm;border-radius:.4mm}
+.pr-paz{display:grid;grid-template-columns:2fr 1fr;gap:3mm 8mm;margin-bottom:5mm;background:#F4EFEA;border-radius:2.5mm;padding:3.5mm 5mm;border-left:1.2mm solid #8E3B46}
+.pr-paz div span{display:block;font-size:7pt;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#8E3B46;margin-bottom:.5mm}
+.pr-paz div b{font-size:11.5pt;color:#2A2326}
 .pr-note{margin:4px 0 8px;white-space:pre-line}
-.pr-ex{break-inside:avoid;page-break-inside:avoid;border-top:1px solid #ccd;padding-top:8px;margin-top:10px}
-.pr-ss{border-left:1.2mm solid #C2573A;padding-left:3mm;margin-top:10px}
+.pr-ex{break-inside:avoid;page-break-inside:avoid;border-top:1px solid #E3D9D3;padding-top:8px;margin-top:10px}
+.pr-ss{border-left:1.2mm solid #5E9483;padding-left:3mm;margin-top:10px}
 .pr-ss>.pr-ex:first-of-type{border-top:0;margin-top:4px;padding-top:2px}
-.pr-ss-h{font-size:9pt;background:#F7E6DF;border-radius:1.5mm;padding:1.5mm 2.5mm;break-after:avoid;page-break-after:avoid}
-.pr-ss-h b{color:#A8452A}
-.pr-ss-tag{display:inline-block;background:#C2573A;color:#fff;border-radius:3mm;padding:0 2mm;font-size:9pt;line-height:6mm;flex:none;font-family:var(--f-body);font-weight:700}
+.pr-ss-h{font-size:9pt;background:#E6F0EC;border-radius:1.5mm;padding:1.5mm 2.5mm;break-after:avoid;page-break-after:avoid}
+.pr-ss-h b{color:#3F6E60}
+.pr-ss-tag{display:inline-block;background:#5E9483;color:#fff;border-radius:3mm;padding:0 2mm;font-size:9pt;line-height:6mm;flex:none;font-family:var(--f-body);font-weight:700}
 .pr-ex h2{font-size:13pt;display:flex;gap:8px;align-items:baseline}
 .pr-ex h2 small{font-family:var(--f-body);font-weight:400;font-size:9pt;color:#555}
-.pr-ex .n{display:inline-block;width:6mm;height:6mm;border-radius:50%;background:#0D5C53;color:#fff;font-size:9pt;text-align:center;line-height:6mm;flex:none}
+.pr-ex .n{display:inline-block;width:6mm;height:6mm;border-radius:50%;background:#8E3B46;color:#fff;font-size:9pt;text-align:center;line-height:6mm;flex:none}
 .pr-body{display:grid;grid-template-columns:62mm 1fr;gap:5mm;margin-top:4px}
 .pr-imgs{display:grid;grid-template-columns:1fr 1fr;gap:2mm}
 .pr-imgs.one{grid-template-columns:1fr}
 .pr-imgs img,.pr-imgs svg{width:100%;aspect-ratio:3/2;object-fit:cover;border:1px solid #ddd;border-radius:2mm;display:block}
 .pr-body p{margin:0 0 3px}
-.pr-body h4{font-size:9pt;margin:4px 0 1px;color:#0D5C53;text-transform:uppercase;letter-spacing:.05em}
+.pr-body h4{font-size:8pt;margin:4px 0 1px;color:#8E3B46;text-transform:uppercase;letter-spacing:.05em}
 .pr-body ul{margin:0;padding-left:14px}
 .pr-tab{border-collapse:collapse;width:100%;margin-top:5px;font-size:9pt;font-variant-numeric:tabular-nums}
-.pr-tab th,.pr-tab td{border:1px solid #bbb;padding:3px 5px;text-align:left;vertical-align:top}
-.pr-tab thead th{background:#E3F0ED}
-.pr-tab tbody th{background:#F4F6F6;width:30mm}
+.pr-tab th,.pr-tab td{border:1px solid #D9CFC9;padding:3px 5px;text-align:left;vertical-align:top}
+.pr-tab thead th{background:#F3E4E4;color:#2A2326}
+.pr-tab tbody th{background:#F8F4F1;width:30mm}
 .pr-exnote{font-style:italic;margin-top:3px}
-.pr-legend{break-inside:avoid;margin-top:12px;border-top:2px solid #0D5C53;padding-top:6px;font-size:8.5pt;display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.pr-legend{break-inside:avoid;margin-top:12px;border-top:2px solid #8E3B46;padding-top:6px;font-size:8.5pt;display:grid;grid-template-columns:1fr 1fr;gap:6mm}
 .pr-legend table{border-collapse:collapse}
 .pr-legend td{padding:1px 6px 1px 0;vertical-align:top}
-.pr-foot{margin-top:8px;font-size:7.5pt;color:#777}
+.pr-foot{margin-top:8mm;padding-top:2.5mm;border-top:1px solid #D9CFC9;font-size:7.5pt;color:#8A7F81;display:flex;justify-content:space-between;align-items:center;gap:6mm;break-inside:avoid}
+.pr-sym{width:9mm;height:8.5mm;flex:none}
+.pr-sym .c{fill:none;stroke:#8E3B46;stroke-width:14;stroke-linecap:round}.pr-sym .n{fill:none;stroke:#2A2326;stroke-width:17;stroke-linecap:round;stroke-linejoin:round}.pr-sym .m{fill:none;stroke:#5E9483;stroke-width:7.12;stroke-linecap:round;stroke-linejoin:round}.pr-sym .h{fill:#5E9483}
 @page{size:A4;margin:12mm}
 @media print{
   body{background:#fff}
   body::before{display:none}
   #app-ui,.preview-bar,.toast,dialog{display:none!important}
   #print-root{display:block!important;padding:0!important;box-shadow:none!important;max-width:none!important}
+  .pr-wm{position:fixed;top:50%}
   :root{color-scheme:light;--o-forza-bg:#F6DCD6; --o-forza-fg:#8A2E1C; --o-potenza-bg:#FBE7C6; --o-potenza-fg:#7A4A05; --o-iper-bg:#E5DDF4; --o-iper-fg:#4B3486; --o-cap-bg:#D8EBE7; --o-cap-fg:#0D5C53; --o-plio-bg:#D9E6F7; --o-plio-fg:#1F4E8C; --o-prop-bg:#E3ECF6; --o-prop-fg:#3E5C80; --o-mob-bg:#E6ECEA; --o-mob-fg:#3D4D49;}
 }
+@media (max-width:560px){.top .wrap{padding-block:10px;gap:8px 10px}.brand{gap:9px}.nc-sym{width:40px;height:38px}.brand .wm{font-size:19px}.brand-sub{font-size:9px;letter-spacing:.22em}.top-fil{width:190px;height:190px}#prof-btn{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-size:12px;padding:5px 9px}.tabs{width:100%;flex-wrap:nowrap;gap:2px;justify-content:space-between}.tab{padding:6px 9px;font-size:13.5px;white-space:nowrap}.badge{margin-left:4px;min-width:18px;line-height:18px;padding:0 5px}}
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}.card:hover{border-color:var(--accent)}}
 </style>
 </head>
@@ -269,8 +315,11 @@ body.preview .preview-bar{display:flex}
   <button class="btn" data-act="chiudi-anteprima">Torna alla scheda</button>
 </div>
 <div id="app-ui">
-  <header class="top"><div class="wrap">
-    <div class="brand"><b class="wm" role="img" aria-label="FISIOEXERCISE"><span class="wm-a">FISIO</span><span class="wm-b">E<svg viewBox="-29.9 -95 59.8 124" aria-hidden="true" focusable="false"><text class="wm-x" x="0" y="0" text-anchor="middle" font-size="100">X</text><path class="wm-ring" stroke-width="5.5" d="M43.9 7.9A60 60 0 0 1 10.4 26.1M-10.4 26.1A60 60 0 0 1 -43.9 7.9M-43.9 -73.9A60 60 0 0 1 -10.4 -92.1M10.4 -92.1A60 60 0 0 1 43.9 -73.9"/><circle class="wm-dot" cx="0" cy="-33" r="6.5"/></svg>ERCISE</span></b><span id="brand-name">NC Fisioterapia</span></div>
+  <header class="top">
+    <svg class="top-fil" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path stroke-width="14" d="M143.10 32.60 A80 80 0 1 0 169.97 138.78"/><circle cx="169.97" cy="61.00" r="9.03"/><path stroke-width="7.12" d="M153.82 52.45 L166.17 69.55 L173.77 69.55 L186.12 52.45 M169.97 69.55 L169.97 91.40 M157.62 119.90 L154.77 103.75 L169.97 93.30 L185.17 103.75 L182.32 119.90"/></svg>
+    <div class="wrap">
+    <div class="brand"><svg class="nc-sym" viewBox="14 16 180 170" role="img" aria-label="Logo NC Fisioterapia" focusable="false"><path class="c" d="M143.10 32.60 A80 80 0 1 0 169.97 138.78"/><circle class="h" cx="169.97" cy="61.00" r="9.03"/><path class="m" d="M153.82 52.45 L166.17 69.55 L173.77 69.55 L186.12 52.45 M169.97 69.55 L169.97 91.40 M157.62 119.90 L154.77 103.75 L169.97 93.30 L185.17 103.75 L182.32 119.90"/><path class="n" d="M66 136 V64 L122 136 V64"/></svg><span class="brand-sep" aria-hidden="true"></span>
+      <div class="brand-txt"><b class="wm" role="img" aria-label="FISIOEXERCISE"><span class="wm-a">FISIO</span><span class="wm-b">E<svg viewBox="-29.9 -95 59.8 124" aria-hidden="true" focusable="false"><text class="wm-x" x="0" y="0" text-anchor="middle" font-size="100">X</text><path class="wm-ring" stroke-width="5.5" d="M43.9 7.9A60 60 0 0 1 10.4 26.1M-10.4 26.1A60 60 0 0 1 -43.9 7.9M-43.9 -73.9A60 60 0 0 1 -10.4 -92.1M10.4 -92.1A60 60 0 0 1 43.9 -73.9"/><circle class="wm-dot" cx="0" cy="-33" r="6.5"/></svg>ERCISE</span></b><span class="brand-sub" id="brand-name"><b>NC</b>Fisioterapia</span></div></div>
     <button class="btn sm primary" id="installa" data-act="installa" hidden>Installa app</button>
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="esercizi" aria-selected="true">Esercizi</button>
