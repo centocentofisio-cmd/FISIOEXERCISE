@@ -770,7 +770,15 @@ window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); inst
 window.addEventListener("appinstalled", () => { installEvt = null; const b = $("#installa"); if (b) b.hidden = true; toast("FISIOEXERCISE installata"); });
 if ("serviceWorker" in navigator && !inFrame && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then((reg) => {
+    // Aggiornamenti: il browser controlla sw.js senza cache; quando arriva una versione nuova la pagina si ricarica da sola una volta.
+    const giaControllata = !!navigator.serviceWorker.controller;
+    let ricaricata = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (giaControllata && !ricaricata) { ricaricata = true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((r) => {
+      r.update().catch(() => {});
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") r.update().catch(() => {}); });
+      return navigator.serviceWorker.ready;
+    }).then((reg) => {
       const urls = []; window.ESERCIZI.forEach((e) => { if (e.img) urls.push("img/" + e.img + "/0.jpg", "img/" + e.img + "/1.jpg"); else { const ill = illustrazioni(e); if (ill) urls.push(...ill); } });
       if (reg.active) reg.active.postMessage({ tipo: "precache", urls });
     }).catch(() => {});
