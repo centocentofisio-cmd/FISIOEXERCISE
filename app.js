@@ -589,7 +589,7 @@ function intestazioneHTML() {
   const scura = settings.intestazione === "fascia";
   const logo = LOGO
     ? `<img class="pr-logo-own" src="${LOGO}" alt="${esc(settings.studio)}">`
-    : `<img class="pr-logo-nc" src="logo/nc-logo-orizzontale-${scura ? "scuro" : "chiaro"}.svg" alt="${esc(settings.studio)}">`;
+    : `<div class="pr-brand">${NC_SIMBOLO.replace('class="pr-sym"', 'class="pr-sym pr-sym-big"')}<span class="pr-brand-sep"></span><div class="pr-brand-txt">${($(".brand .wm") || { outerHTML: "<b>FISIOEXERCISE</b>" }).outerHTML}<span class="pr-brand-sub">${$("#brand-name") ? $("#brand-name").innerHTML : esc(settings.studio)}</span></div></div>`;
   const cont = lines(settings.contatti || "");
   return `<header class="pr-head ${scura ? "scura" : "classica"}">
       <svg class="pr-fil" viewBox="0 0 200 200" aria-hidden="true"><path d="M143.10 32.60 A80 80 0 1 0 169.97 138.78"/></svg>
