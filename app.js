@@ -74,7 +74,7 @@ const RIGHE = [
 
 /* ---------- stato ---------- */
 let custom = store.get("custom", { mod: {}, nuovi: [] });
-let settings = Object.assign({ studio: "NC Fisioterapia", terapista: "", contatti: "", stampaErrori: false, stampaDescr: true, periodo: "Settimane", n: 4 }, store.get("settings", {}));
+let settings = Object.assign({ studio: "NC Fisioterapia", terapista: "", contatti: "", stampaErrori: false, stampaDescr: true, periodo: "Settimane", n: 4, intestazione: "classica" }, store.get("settings", {}));
 let schede = store.get("schede", []);
 let scheda = store.get("bozza", null) || nuovaScheda();
 let filtri = store.get("filtri", {});
@@ -189,10 +189,15 @@ function passa(e) {
 }
 
 /* ---------- viste ---------- */
+// Sottotitolo dell'intestazione: la sigla iniziale (es. "NC") in grassetto, il resto spaziato come nel logo.
+function brandSub(studio) {
+  const t = (studio || "NC Fisioterapia").trim(), m = t.match(/^(\S{1,4})\s+(.+)$/);
+  $("#brand-name").innerHTML = m && m[1] === m[1].toUpperCase() ? `<b>${esc(m[1])}</b>${esc(m[2])}` : esc(t);
+}
 function render() {
   document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab ? "true" : "false"));
   $("#badge").textContent = scheda.esercizi.length;
-  $("#brand-name").textContent = settings.studio || "NC Fisioterapia";
+  brandSub(settings.studio);
   aggiornaProfBtn();
   const v = $("#view");
   if (tab === "esercizi") v.innerHTML = viewEsercizi();
@@ -508,7 +513,8 @@ function viewImpostazioni() {
       <label class="field"><span>Nome dello studio</span><input type="text" id="set-studio" data-set="studio" value="${esc(settings.studio)}"></label>
       <p class="note" style="margin:0">Il nome del fisioterapista nell'intestazione è quello del professionista attivo (vedi sotto).</p>
       <label class="field"><span>Contatti (una riga per voce)</span><textarea id="set-contatti" data-set="contatti" placeholder="Via…, Città&#10;Tel. …&#10;email@…">${esc(settings.contatti)}</textarea></label>
-      <div class="row">${LOGO ? `<img class="logo-prev" src="${LOGO}" alt="Logo">` : `<span class="note">Nessun logo caricato: nel PDF compare il nome dello studio.</span>`}
+      <label class="field"><span>Stile dell'intestazione</span><select id="set-int" data-set="intestazione"><option value="classica" ${settings.intestazione !== "fascia" ? "selected" : ""}>Bianca con logo a colori (meno inchiostro)</option><option value="fascia" ${settings.intestazione === "fascia" ? "selected" : ""}>Fascia scura con logo chiaro</option></select></label>
+      <div class="row">${LOGO ? `<img class="logo-prev" src="${LOGO}" alt="Logo">` : `<img class="logo-prev" src="logo/nc-logo-orizzontale-chiaro.svg" alt="Logo NC Fisioterapia"><span class="note">Logo NC Fisioterapia incluso nell'app. Puoi caricarne un altro per sostituirlo.</span>`}
         <label class="btn sm">Carica logo<input type="file" accept="image/*" hidden id="logo-in"></label>
         ${LOGO ? `<button class="btn sm danger" data-act="togli-logo">Rimuovi logo</button>` : ""}</div>
     </div>
@@ -565,16 +571,33 @@ function buildPrint() {
     </section>${chiudi}`;
   }).join("");
   const usaRpe = s.esercizi.some((x) => x.righe.rpe || x.righe.tempo || (byId(x.exId) && obiettiviEsercizio(byId(x.exId), x).length));
-  $("#print-root").innerHTML = `<div class="pr">
-    <div class="pr-head"><div class="pr-logo">${LOGO ? `<img src="${LOGO}" alt="${esc(settings.studio)}">` : `<div class="txt">${esc(settings.studio)}</div>`}</div>
-      <div class="pr-studio">${nomeProf() ? `<b>${esc(nomeProf())}</b>` : ""}</div></div>
+  $("#print-root").innerHTML = `<img class="pr-wm" src="logo/nc-filigrana.svg" alt="" aria-hidden="true"><div class="pr">
+    ${intestazioneHTML()}
     <div class="pr-paz"><div><span>Paziente</span><b>${esc(s.paziente || "–")}</b></div><div><span>Data</span><b>${fmtData(s.data)}</b></div>
       ${s.titolo ? `<div style="grid-column:1/-1"><span>Obiettivo</span><b>${esc(s.titolo)}</b></div>` : ""}</div>
     ${s.note ? `<div class="pr-note">${esc(s.note)}</div>` : ""}
     ${ex}
     ${usaRpe ? legendaHTML("pr-legend") : ""}
-    <div class="pr-foot">${esc(settings.studio)}${settings.contatti ? " · " + esc(lines(settings.contatti).join(" · ")) : ""} · Scheda personale, da eseguire secondo le indicazioni del fisioterapista.</div>
+    <div class="pr-foot"><span>${esc(settings.studio)} · Scheda personale, da eseguire secondo le indicazioni del fisioterapista.</span>${NC_SIMBOLO}</div>
   </div>`;
+}
+/* Intestazione della scheda stampata, nello stile della carta intestata NC Fisioterapia.
+   "fascia": fascia inchiostro con logo per sfondi scuri e filetto rosso; "classica": fondo bianco, logo a colori.
+   Se in Impostazioni è stato caricato un logo, prende il posto di quello NC. */
+const NC_SIMBOLO = `<svg class="pr-sym" viewBox="14 16 180 170" aria-hidden="true"><path class="c" d="M143.10 32.60 A80 80 0 1 0 169.97 138.78"/><circle class="h" cx="169.97" cy="61.00" r="9.03"/><path class="m" d="M153.82 52.45 L166.17 69.55 L173.77 69.55 L186.12 52.45 M169.97 69.55 L169.97 91.40 M157.62 119.90 L154.77 103.75 L169.97 93.30 L185.17 103.75 L182.32 119.90"/><path class="n" d="M66 136 V64 L122 136 V64"/></svg>`;
+function intestazioneHTML() {
+  const scura = settings.intestazione === "fascia";
+  const logo = LOGO
+    ? `<img class="pr-logo-own" src="${LOGO}" alt="${esc(settings.studio)}">`
+    : `<img class="pr-logo-nc" src="logo/nc-logo-orizzontale-${scura ? "scuro" : "chiaro"}.svg" alt="${esc(settings.studio)}">`;
+  const cont = lines(settings.contatti || "");
+  return `<header class="pr-head ${scura ? "scura" : "classica"}">
+      <svg class="pr-fil" viewBox="0 0 200 200" aria-hidden="true"><path d="M143.10 32.60 A80 80 0 1 0 169.97 138.78"/></svg>
+      <div class="pr-logo">${logo}</div>
+      <div class="pr-studio"><div class="pr-kicker">Scheda esercizi</div>
+        ${nomeProf() ? `<div class="pr-prof">${esc(nomeProf())}</div>` : ""}
+        ${cont.length ? `<div class="pr-cont">${cont.map(esc).join("<br>")}</div>` : ""}</div>
+    </header><div class="pr-filetto ${scura ? "scura" : "classica"}"></div>`;
 }
 function stampa() {
   buildPrint(); document.title = titoloPdf();
@@ -706,7 +729,7 @@ document.addEventListener("input", (ev) => {
   if (t.dataset.nota) { trova(t.dataset.nota).nota = t.value; salvaBozza(); aggiornaObiettivi(t.dataset.nota); return; }
   if (t.dataset.s) { scheda[t.dataset.s] = t.value; salvaBozza(); return; }
   if (t.dataset.profNome) { const p = professionisti.find((q) => q.id === t.dataset.profNome); if (p && t.value.trim()) { p.nome = t.value.trim(); salvaProf(); aggiornaProfBtn(); } return; }
-  if (t.dataset.set && t.tagName !== "SELECT") { settings[t.dataset.set] = t.type === "number" ? Math.max(1, Math.min(12, +t.value || 4)) : t.value; store.set("settings", settings); if (t.dataset.set === "studio") $("#brand-name").textContent = t.value || "NC Fisioterapia"; }
+  if (t.dataset.set && t.tagName !== "SELECT") { settings[t.dataset.set] = t.type === "number" ? Math.max(1, Math.min(12, +t.value || 4)) : t.value; store.set("settings", settings); if (t.dataset.set === "studio") brandSub(t.value); }
 });
 
 document.addEventListener("change", async (ev) => {
