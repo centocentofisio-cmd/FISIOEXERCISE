@@ -1,7 +1,7 @@
 /* FISIOEXERCISE – service worker: rende l'app installabile e utilizzabile offline.
    Codice e dati: prima la rete (così gli aggiornamenti arrivano subito), poi la copia salvata.
    Immagini: prima la copia salvata, poi la rete. */
-const CACHE = "fisioexercise-v11";
+const CACHE = "fisioexercise-v12";
 const CORE = [
   "./", "index.html", "app.js", "manifest.webmanifest",
   "esercizi.js", "esercizi-anca.js", "esercizi-cervicale.js", "esercizi-toracico.js", "esercizi-lombare.js",
@@ -42,7 +42,8 @@ self.addEventListener("fetch", (e) => {
       return res;
     })));
   } else {
-    e.respondWith(fetch(req).then((res) => {
+    // cache: "no-cache" = chiede sempre al server se il file è cambiato (GitHub Pages altrimenti tiene la copia 10 minuti)
+    e.respondWith(fetch(req, { cache: "no-cache" }).then((res) => {
       if (res.ok) { const copia = res.clone(); caches.open(CACHE).then((c) => c.put(req, copia)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match("index.html"))));
