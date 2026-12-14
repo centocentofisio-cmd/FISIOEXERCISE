@@ -302,7 +302,45 @@ function testa(J, F, cam, hl) {
    panca/box/parete/tappetino: { tipo:"box", c:[x,y,z] centro della base, s:[lx,ly,lz] }
    fitball: { tipo:"palla", c:[x,y,z], r }
    manubrio/kettlebell: { tipo, mano:"D"|"S" }   bilanciere / bastone: { tipo } tra le mani
-   elastico/cavo: { tipo, da:[x,y,z] ancoraggio, a:"wriD"|"ankleS"|… } */
+   bilanciere: { tipo, pos: "mani" | "spalle" (dietro, back squat) | "front" (front rack) }
+   elastico/cavo: { tipo, punti:[ {c:[x,y,z]} ancoraggio fisso | {j:"manoD"} punto del corpo, … ] } percorso libero
+   (vecchio formato { da, a } ancora letto). Box: rot = rotazione attorno alla verticale in gradi. */
+// punti del corpo a cui agganciare elastici e cavi: [nome, articolazione, sistema di riferimento, spostamento locale]
+const PUNTI_CORPO = [
+  ["manoD", "Mano dx", "handD"], ["manoS", "Mano sx", "handS"], ["wriD", "Polso dx", "wriD"], ["wriS", "Polso sx", "wriS"],
+  ["elbD", "Gomito dx", "elbD"], ["elbS", "Gomito sx", "elbS"], ["shoD", "Spalla dx", "shoD"], ["shoS", "Spalla sx", "shoS"],
+  ["schiena", "Dietro la schiena (dorso)", "chest", "tor", [-11.5, -9, 0]], ["scapolaD", "Dietro la scapola dx", "chest", "tor", [-11.5, -8, 9]], ["scapolaS", "Dietro la scapola sx", "chest", "tor", [-11.5, -8, -9]],
+  ["ascellaD", "Sotto l'ascella dx (fianco)", "chest", "tor", [-4, -12, 15.5]], ["ascellaS", "Sotto l'ascella sx (fianco)", "chest", "tor", [-4, -12, -15.5]],
+  ["nuca", "Dietro la nuca", "neck", "cerv", [-5, 0, 0]], ["torace", "Davanti al torace", "chest", "tor", [10, -9, 0]],
+  ["vita", "Dietro la vita (lombare)", "mid", "lomb", [-10, 0, 0]], ["sacro", "Dietro il bacino (sacro)", "P", "bac", [-10, 3, 0]], ["ventre", "Davanti al bacino", "P", "bac", [10, 4, 0]],
+  ["cosciaD", "Coscia dx (sopra il ginocchio, esterno)", "kneeD", "thD", [0, 7, 7]], ["cosciaS", "Coscia sx (sopra il ginocchio, esterno)", "kneeS", "thS", [0, 7, -7]],
+  ["kneeD", "Ginocchio dx", "kneeD"], ["kneeS", "Ginocchio sx", "kneeS"],
+  ["cavEstD", "Caviglia dx (esterno)", "ankleD", "shD", [0, 3, 5]], ["cavEstS", "Caviglia sx (esterno)", "ankleS", "shS", [0, 3, -5]],
+  ["piantaD", "Sotto la pianta del piede dx", "ankleD", "ftD", [5, -8, 0]], ["piantaS", "Sotto la pianta del piede sx", "ankleS", "ftS", [5, -8, 0]],
+  ["ankleD", "Caviglia dx", "ankleD"], ["ankleS", "Caviglia sx", "ankleS"], ["toeD", "Punta del piede dx", "toeD"], ["toeS", "Punta del piede sx", "toeS"],
+];
+// percorsi pronti per l'elastico
+const PERCORSI = [
+  ["Tra le mani", ["manoD", "manoS"]],
+  ["Tra le mani, dietro la schiena", ["manoD", "ascellaD", "scapolaD", "scapolaS", "ascellaS", "manoS"]],
+  ["Dietro la nuca, tra le mani", ["manoD", "nuca", "manoS"]],
+  ["Da un ancoraggio alla mano dx", ["*", "manoD"]], ["Da un ancoraggio alla mano sx", ["*", "manoS"]],
+  ["Da un ancoraggio a entrambe le mani", ["manoD", "*", "manoS"]],
+  ["Sotto i piedi, alle mani", ["manoD", "piantaD", "piantaS", "manoS"]],
+  ["Mini band sopra le ginocchia", ["cosciaD", "cosciaS"]], ["Mini band alle caviglie", ["cavEstD", "cavEstS"]],
+  ["Da un ancoraggio alla caviglia dx", ["*", "ankleD"]], ["Da un ancoraggio al bacino (cintura)", ["*", "ventre"]],
+];
+const PCORPO = {}; PUNTI_CORPO.forEach((x) => (PCORPO[x[0]] = x));
+function puntoCorpo(S, k) {
+  const d = PCORPO[k]; if (!d) return S.J[k] || null;
+  const base = S.J[d[2]]; if (!base) return null;
+  return d[3] ? at(S.F[d[3]], base, d[4]) : base;
+}
+// percorso di un elastico/cavo come elenco di punti 3D (con indicazione dei punti fissi)
+function percorso(a, S) {
+  const P = a.punti || [{ c: a.da || [60, 60, 0] }, { j: a.a || "wriD" }];
+  return P.map((q) => (q.c ? { p: q.c, fisso: true } : { p: puntoCorpo(S, q.j) })).filter((x) => x.p);
+}
 const ATTREZZI = [
   { tipo: "panca", nome: "Panca", box: [110, 42, 30] }, { tipo: "step", nome: "Step / box", box: [36, 25, 40] },
   { tipo: "sedia", nome: "Sedia / lettino alto", box: [36, 46, 36] }, { tipo: "parete", nome: "Parete", box: [6, 200, 120] },
@@ -313,12 +351,13 @@ const ATTREZZI = [
 const BOX = new Set(["panca", "step", "sedia", "parete", "tappetino", "box"]);
 function boxParts(a, cam) {
   const [lx, ly, lz] = a.s, c = a.c, out = [];
-  const V = (i, j, k) => [c[0] + (i - 0.5) * lx, c[1] + j * ly, c[2] + (k - 0.5) * lz];
+  const R = Ry(a.rot || 0);
+  const V = (i, j, k) => add(c, mv(R, [(i - 0.5) * lx, j * ly, (k - 0.5) * lz]));
   const facce = [[[1, 0, 0], [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]]], [[-1, 0, 0], [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]]],
     [[0, 1, 0], [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]]], [[0, 0, 1], [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]], [[0, 0, -1], [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]]]];
   const col = a.tipo === "tappetino" ? "#D9E6E3" : WOOD;
   for (const [n, vs] of facce) {
-    const v = dot(n, cam.c); if (v <= 0.02) continue;
+    const v = dot(mv(R, n), cam.c); if (v <= 0.02) continue;
     const sh = n[1] === 1 ? 1 : 0.86 + 0.1 * v;
     out.push(`<path d="M${vs.map((q) => pt(cam.d(V(...q)))).join(" L")} Z" fill="${col}" stroke="${shade(col, 0.78)}" stroke-width="0.8" stroke-linejoin="round"${sh < 1 ? ` style="filter:brightness(${f1(sh * 100) / 100})"` : ""}/>`);
   }
@@ -346,28 +385,44 @@ function attrezzoSvg(a, S, cam) {
     }
     case "bilanciere": case "bastone": {
       const a1 = J.handD, a2 = J.handS; let ax = sub(a2, a1); if (len(ax) < 4) ax = mv(F.hdD, [1, 0, 0]); ax = norm(ax);
-      const m = scl(add(a1, a2), 0.5), half = Math.max(len(sub(a2, a1)) / 2 + (a.tipo === "bastone" ? 18 : 34), 30);
+      let m = scl(add(a1, a2), 0.5), half = Math.max(len(sub(a2, a1)) / 2 + (a.tipo === "bastone" ? 18 : 34), 30);
+      if (a.pos === "spalle" || a.pos === "front") { ax = mv(F.tor, [0, 0, -1]); m = at(F.tor, J.chest, a.pos === "spalle" ? [-8, 3, 0] : [10, 1, 0]); half = a.tipo === "bastone" ? 50 : 62; }
       const e1 = cam.d(add(m, scl(ax, -half))), e2 = cam.d(add(m, scl(ax, half)));
       let o = `<line x1="${f1(e1[0])}" y1="${f1(e1[1])}" x2="${f1(e2[0])}" y2="${f1(e2[1])}" stroke="${a.tipo === "bastone" ? "#8C6B3E" : EQ}" stroke-width="3.5" stroke-linecap="round"/>`;
       if (a.tipo === "bilanciere") for (const k of [-1, 1]) for (const d of [-8, -4, 0]) o += disco(cam, add(m, scl(ax, k * (half + d))), ax, 17, d === 0 ? EQL : EQ);
       return o;
     }
-    case "elastico": case "cavo": {
-      const b = cam.d(J[a.a || "wriD"] || J.wriD), c = cam.d(a.da || [60, 60, 0]);
-      let o = `<line x1="${f1(c[0])}" y1="${f1(c[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${a.tipo === "cavo" ? EQ : BAND}" stroke-width="${a.tipo === "cavo" ? 1.8 : 2.6}" stroke-linecap="round"/>`;
-      if (a.tipo === "cavo") { const base = cam.d([a.da[0], 0, a.da[2]]), top = cam.d([a.da[0], Math.max(a.da[1] + 20, 170), a.da[2]]);
-        o = `<line x1="${f1(base[0])}" y1="${f1(base[1])}" x2="${f1(top[0])}" y2="${f1(top[1])}" stroke="${EQL}" stroke-width="10" opacity="0.6"/>` + o + `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="4" fill="${EQ}"/>`; }
-      else o += `<rect x="${f1(c[0] - 3)}" y="${f1(c[1] - 3)}" width="6" height="6" rx="1" fill="${EQ}"/>`;
-      return o;
-    }
+    case "elastico": case "cavo": return elementiFune(a, S, cam).map((x) => x.svg).join("");
     default: return BOX.has(a.tipo) ? boxParts(a, cam) : "";
   }
+}
+// elastico/cavo spezzato in tratti, ognuno con la sua profondità: così può passare dietro la schiena o davanti al corpo
+function elementiFune(a, S, cam) {
+  const pts = percorso(a, S), out = [];
+  const cavo = a.tipo === "cavo", col = cavo ? EQ : BAND, w = cavo ? 1.8 : 2.6;
+  const fisso = pts.find((x) => x.fisso);
+  if (cavo && fisso) { const f = fisso.p, base = cam.d([f[0], 0, f[2]]), top = cam.d([f[0], Math.max(f[1] + 20, 170), f[2]]);
+    out.push({ d: cam.p(f)[2] - 0.5, svg: `<line x1="${f1(base[0])}" y1="${f1(base[1])}" x2="${f1(top[0])}" y2="${f1(top[1])}" stroke="${EQL}" stroke-width="10" opacity="0.6"/>` }); }
+  for (let i = 0; i < pts.length - 1; i++) {
+    // tratto diviso in pezzi corti: ciascuno è ordinato in profondità rispetto al corpo
+    const A = pts[i].p, B = pts[i + 1].p, n = Math.max(1, Math.ceil(len(sub(B, A)) / 7));
+    for (let k = 0; k < n; k++) {
+      const P1 = lerp(A, B, k / n), P2 = lerp(A, B, (k + 1) / n), a2 = cam.d(P1), b2 = cam.d(P2);
+      out.push({ d: (cam.p(P1)[2] + cam.p(P2)[2]) / 2 + 0.3, svg: `<line x1="${f1(a2[0])}" y1="${f1(a2[1])}" x2="${f1(b2[0])}" y2="${f1(b2[1])}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>` });
+    }
+  }
+  pts.filter((x) => x.fisso).forEach((x) => { const c = cam.d(x.p);
+    out.push({ d: cam.p(x.p)[2] + 0.4, svg: cavo ? `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="4" fill="${EQ}"/>` : `<rect x="${f1(c[0] - 3)}" y="${f1(c[1] - 3)}" width="6" height="6" rx="1" fill="${EQ}"/>` }); });
+  return out;
 }
 const appoggio = (a) => BOX.has(a.tipo) || a.tipo === "palla";
 function attrezzoDepth(a, S, cam) {
   const J = S.J;
   if (a.tipo === "manubrio" || a.tipo === "kettlebell") return cam.p(J["hand" + (a.mano || "D")])[2] + 0.2;
-  if (a.tipo === "bilanciere" || a.tipo === "bastone") return Math.max(cam.p(J.handD)[2], cam.p(J.handS)[2]) + 0.2;
+  if (a.tipo === "bilanciere" || a.tipo === "bastone") {
+    if (a.pos === "spalle") return cam.p(at(S.F.tor, J.chest, [-8, 3, 0]))[2]; if (a.pos === "front") return cam.p(at(S.F.tor, J.chest, [10, 1, 0]))[2] + 0.2;
+    return Math.max(cam.p(J.handD)[2], cam.p(J.handS)[2]) + 0.2;
+  }
   if (a.tipo === "elastico" || a.tipo === "cavo") return cam.p(J[a.a || "wriD"] || J.wriD)[2] + 0.2;
   return -1e9;
 }
@@ -399,7 +454,7 @@ function inquadra(av, cam) {
   av.att.forEach((a) => {
     if (a.tipo === "palla") { const c = cam.d(a.c), r = a.r || 22; pts.push([c[0] - r, c[1] - r], [c[0] + r, c[1] + r]); }
     else if (BOX.has(a.tipo) && a.tipo !== "parete" && a.tipo !== "tappetino") { const [lx, ly, lz] = a.s; for (const i of [-0.5, 0.5]) for (const k of [-0.5, 0.5]) for (const j of [0, 1]) pts.push(cam.d([a.c[0] + i * lx, a.c[1] + j * ly, a.c[2] + k * lz])); }
-    else if ((a.tipo === "elastico" || a.tipo === "cavo") && a.da) pts.push(cam.d(a.da));
+    else if (a.tipo === "elastico" || a.tipo === "cavo") (a.punti || [{ c: a.da }]).forEach((q) => q.c && pts.push(cam.d(q.c)));
   });
   let x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0])), y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1]));
   x0 -= 18; x1 += 18; y0 -= 20; y1 += 12;
@@ -430,7 +485,11 @@ function svgFase(av0, i, opt) {
     o += `<g opacity="0.14" filter="grayscale(1)">${g.parti.sort((a, b) => a.d - b.d).map((x) => x.svg).join("")}</g>`;
   }
   const items = sc.parti.slice();
-  av.att.filter((a) => !appoggio(a)).forEach((a) => items.push({ d: attrezzoDepth(a, sc.S, cam), svg: attrezzoSvg(a, sc.S, cam) }));
+  av.att.filter((a) => !appoggio(a)).forEach((a) => {
+    if (a.tipo === "elastico" || a.tipo === "cavo") elementiFune(a, sc.S, cam).forEach((x) => items.push(x));
+    else items.push({ d: attrezzoDepth(a, sc.S, cam), svg: attrezzoSvg(a, sc.S, cam) });
+  });
+  if (opt.maniglie) opt.maniglie.forEach((m) => items.push({ d: 1e9, svg: `<rect x="${f1(m.p[0] - 4.5)}" y="${f1(m.p[1] - 4.5)}" width="9" height="9" rx="2" fill="#fff" stroke="#E0703A" stroke-width="2" data-ah="${m.id}" style="cursor:move"/>` }));
   items.sort((a, b) => a.d - b.d).forEach((x) => (o += x.svg));
   if (i > 0 && av.frecce.length) {
     const S0 = solve(av.fasi[0]);
@@ -615,7 +674,7 @@ function fit(V, vista) {
   return out;
 }
 
-const API = { anelli, conAngolo, vbDi, giuntoPerno, COL_ASSI, GIUNTI, VISTE, ATTREZZI, POSE, NOMI_POSE, L, fk, solve, camera, svgFase, svgTutte, dataUri, normalizza, specchia, bacinoGambeFerme, vite, fit, puntoSeg, quotaMin, clone,
+const API = { PERCORSI, PUNTI_CORPO, puntoCorpo, percorso, anelli, conAngolo, vbDi, giuntoPerno, COL_ASSI, GIUNTI, VISTE, ATTREZZI, POSE, NOMI_POSE, L, fk, solve, camera, svgFase, svgTutte, dataUri, normalizza, specchia, bacinoGambeFerme, vite, fit, puntoSeg, quotaMin, clone,
   _m: { Rx, Ry, Rz, mul, mm, mv, tr, eulZXY, eulYXZ, matBac, angBac, norm, sub, add, scl, dot, cross, len } };
 if (typeof module !== "undefined" && module.exports) module.exports = API;
 else root.AVATAR = API;

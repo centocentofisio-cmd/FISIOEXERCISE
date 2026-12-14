@@ -57,8 +57,8 @@ function attrezzi(props, J, T, vista) {
         case "db": case "kb": { const n = refNome(pr.at); if (!n) break; const m = n.slice(-1); if (m !== "D" && m !== "S") break;
           if (!out.some((a) => a.tipo === (pr.type === "db" ? "manubrio" : "kettlebell") && a.mano === m)) out.push(pr.type === "db" ? { tipo: "manubrio", mano: m } : { tipo: "kettlebell", mano: m, su: !!pr.up }); break; }
         case "bar": case "dowel": { const a = refNome(pr.from), b = refNome(pr.to); if (a && b && /^(hand|wri|fing)/.test(a) && /^(hand|wri|fing)/.test(b)) out.push({ tipo: pr.type === "bar" ? "bilanciere" : "bastone" }); break; }
-        case "band": { const n = refNome(pr.to); const f = ris(J, pr.from); if (!n || typeof pr.from === "string") break; out.push({ tipo: "elastico", da: T(f).map(r1), a: n }); break; }
-        case "cable": { const n = refNome(pr.to); if (!n) break; out.push({ tipo: "cavo", da: T([pr.x, pr.y]).map(r1), a: n }); break; }
+        case "band": { const n = refNome(pr.to); const f = ris(J, pr.from); if (!n || typeof pr.from === "string") break; out.push({ tipo: "elastico", punti: [{ c: T(f).map(r1) }, { j: n.replace(/^hand/, "mano") }] }); break; }
+        case "cable": { const n = refNome(pr.to); if (!n) break; out.push({ tipo: "cavo", punti: [{ c: T([pr.x, pr.y]).map(r1) }, { j: n.replace(/^hand/, "mano") }] }); break; }
       }
     } catch (e) { /* attrezzo non convertibile: si ignora */ }
   }
