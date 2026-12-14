@@ -43,25 +43,64 @@ function toast(msg) {
   t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2600);
 }
 
-/* ---------- tassonomia filtri ---------- */
-const FILTRI = [
+/* ---------- tassonomia ---------- */
+// Tutti i campi descrittivi degli esercizi (usati da scheda di dettaglio ed editor).
+const TASSONOMIA = [
   { key: "distretto", label: "Distretto", valori: ["Cervicale", "Toracico", "Lombare", "Core", "Spalla", "Gomito", "Polso e mano", "Anca", "Adduttori", "Ischiocrurali", "Ginocchio", "Piede e caviglia"] },
   { key: "pattern", label: "Pattern di movimento", valori: ["Squat", "Hinge", "Affondo", "Spinta", "Trazione", "Carry", "Rotazione/anti-rotazione", "Anti-estensione", "Salto/atterraggio", "Analitico", "Mobilità"], arr: true },
   { key: "catena", label: "Catena cinetica", valori: ["Aperta", "Chiusa"] },
-  { key: "carico", label: "Carico", valori: ["In carico", "In scarico"] },
+  { key: "carico", label: "Carico / scarico", valori: ["In carico", "In scarico"] },
   { key: "lateralita", label: "Lateralità", valori: ["Bilaterale", "Unilaterale", "Split stance"] },
   { key: "attrezzatura", label: "Attrezzatura", valori: ["Corpo libero", "Manubri", "Kettlebell", "Bilanciere", "Landmine", "Elastico", "Cavo", "Smith", "Leg extension", "Leg curl", "Piccoli attrezzi"], arr: true },
   { key: "regime", label: "Regime di contrazione", valori: ["Isometrico", "Concentrico", "Eccentrico", "Pliometrico"], arr: true },
   { key: "obiettivo", label: "Obiettivo", valori: ["Mobilità", "Controllo motorio", "Forza", "Ipertrofia", "Potenza", "RFD", "Resistenza"], arr: true },
   { key: "fase", label: "Fase riabilitativa", valori: ["Precoce", "Intermedia", "Avanzata", "Ritorno allo sport"], arr: true },
   { key: "specificita", label: "Specificità", valori: ["Generale", "Gesto-specifico"] },
+  { key: "classe", label: "Fondamentali / complementari", valori: ["Fondamentale", "Complementare"] },
 ];
-// Un valore nuovo presente nei file dati (esercizi-*.js) ma non elencato sopra compare comunque in coda al filtro.
-(window.ESERCIZI || []).forEach((e) => FILTRI.forEach((f) => {
+// Un valore nuovo presente nei file dati (esercizi-*.js) ma non elencato sopra compare comunque in coda.
+(window.ESERCIZI || []).forEach((e) => TASSONOMIA.forEach((f) => {
   const v = f.key === "distretto" ? [e.primario].concat(e.secondari || []) : [].concat(e[f.key] || []);
   v.forEach((x) => { if (x && !f.valori.includes(x)) f.valori.push(x); });
 }));
-const DISTRETTI = FILTRI[0].valori;
+const DISTRETTI = TASSONOMIA[0].valori;
+// Selettori mostrati nella colonna a sinistra (gli altri campi restano nei dati e nell'editor).
+const FILTRI = ["distretto", "regime", "carico", "classe"].map((k) => TASSONOMIA.find((f) => f.key === k));
+
+/* Gruppi muscolari biarticolari (o poliarticolari): articolazioni attraversate e parole chiave cercate nel campo "muscoli".
+   Si contano solo i muscoli bersaglio: i tratti del campo "muscoli" che li indicano come stabilizzatori o sinergisti sono ignorati.
+   Un esercizio con distretto primario/secondario = gruppo (es. Ischiocrurali) compare anche sotto le articolazioni che il gruppo attraversa. */
+const GRUPPI = [
+  { nome: "Ischiocrurali", art: ["Anca", "Ginocchio"], re: /ischiocrural|bicipite femorale|semitendinos|semimembranos/i },
+  { nome: "Retto femorale", art: ["Anca", "Ginocchio"], re: /retto femorale/i },
+  { nome: "Ileopsoas", art: ["Lombare", "Anca"], re: /ileopsoas|psoas|flessori d.anca/i },
+  { nome: "Adduttori (gracile)", valore: "Adduttori", art: ["Anca", "Ginocchio"], re: /addutt/i },
+  { nome: "Gastrocnemio", art: ["Ginocchio", "Piede e caviglia"], re: /gastrocnemi|tricipite surale|polpacci/i, no: /gastrocnemio accorciato/i },
+  { nome: "Bicipite brachiale", art: ["Spalla", "Gomito"], re: /bicipite brachiale|\bbicipit[ei]\b(?! femorale)/i },
+  { nome: "Tricipite brachiale (capo lungo)", art: ["Spalla", "Gomito"], re: /tricipite(?! surale)/i },
+];
+GRUPPI.forEach((g) => (g.valore = g.valore || g.nome));
+const GRUPPO = Object.fromEntries(GRUPPI.map((g) => [g.valore, g]));
+const ARTICOLAZIONI = DISTRETTI.filter((d) => !GRUPPO[d]);
+const FOND = new Set(window.FONDAMENTALI || []);
+const classe = (e) => e.classe || (FOND.has(e.id) ? "Fondamentale" : "Complementare");
+// Gruppi biarticolari di un esercizio: campo "gruppi" se impostato dall'editor, altrimenti calcolati da distretti e muscoli bersaglio.
+function gruppiBi(e) {
+  if (Array.isArray(e.gruppi)) return e.gruppi;
+  const bersaglio = String(e.muscoli || "").split(";").filter((s) => !/stabilizzat|sinergist/i.test(s)).join(";");
+  return GRUPPI.filter((g) => e.primario === g.valore || (e.secondari || []).includes(g.valore) || (g.re.test(bersaglio) && !(g.no && g.no.test(bersaglio)))).map((g) => g.valore);
+}
+function passaDistretto(e, v) {
+  if (e.primario === v) return true;
+  if (GRUPPO[v]) { // gruppo muscolare
+    if (solPrimario) return GRUPPO[v].re.test(String(e.muscoli || "").split(/[,;(]/)[0]);
+    return gruppiBi(e).includes(v);
+  }
+  if (solPrimario) return false;
+  if ((e.secondari || []).includes(v)) return true;
+  // articolazione: comprende gli esercizi il cui distretto primario è un gruppo biarticolare che la attraversa
+  return !!(GRUPPO[e.primario] && GRUPPO[e.primario].art.includes(v));
+}
 
 const RIGHE = [
   { key: "serie", label: "Serie × ripetizioni / durata", dl: "dl-serie", on: true },
@@ -78,6 +117,8 @@ let settings = Object.assign({ studio: "NC Fisioterapia", terapista: "", contatt
 let schede = store.get("schede", []);
 let scheda = store.get("bozza", null) || nuovaScheda();
 let filtri = store.get("filtri", {});
+// Tiene solo i selettori ancora presenti (i vecchi filtri salvati vengono ignorati).
+filtri = Object.fromEntries(Object.entries(filtri).filter(([k, v]) => v && FILTRI.some((f) => f.key === k)));
 let solPrimario = false;
 let cerca = "";
 let tab = "esercizi";
@@ -176,7 +217,8 @@ function imgPair(e, cls) {
 function passa(e) {
   for (const f of FILTRI) {
     const v = filtri[f.key]; if (!v) continue;
-    if (f.key === "distretto") { if (!(e.primario === v || (!solPrimario && (e.secondari || []).includes(v)))) return false; }
+    if (f.key === "distretto") { if (!passaDistretto(e, v)) return false; }
+    else if (f.key === "classe") { if (classe(e) !== v) return false; }
     else if (f.arr) { if (!(e[f.key] || []).includes(v)) return false; }
     else if (e[f.key] !== v) return false;
   }
@@ -208,13 +250,17 @@ function render() {
 
 function viewEsercizi() {
   const lista = tutti().filter(passa).sort((a, b) => a.nome.localeCompare(b.nome, "it"));
-  const attivi = Object.values(filtri).filter(Boolean).length;
-  const sel = (f) => `<label class="field"><span>${f.label}</span><select id="f-${f.key}" data-filtro="${f.key}"><option value="">Tutti</option>${f.valori.map((x) => `<option ${filtri[f.key] === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>`;
+  const attivi = FILTRI.filter((f) => filtri[f.key]).length;
+  const opt = (f, x, t) => `<option value="${esc(x)}" ${filtri[f.key] === x ? "selected" : ""}>${esc(t || x)}</option>`;
+  const sel = (f) => `<label class="field"><span>${f.label}</span><select id="f-${f.key}" data-filtro="${f.key}"><option value="">Tutti</option>${
+    f.key === "distretto"
+      ? `<optgroup label="Regioni e articolazioni">${ARTICOLAZIONI.map((x) => opt(f, x)).join("")}</optgroup><optgroup label="Gruppi muscolari biarticolari">${GRUPPI.map((g) => opt(f, g.valore, g.nome)).join("")}</optgroup>`
+      : f.valori.map((x) => opt(f, x)).join("")}</select></label>`;
   return `<div class="lib">
     <aside class="filters" aria-label="Filtri">
       <label class="field"><span>Cerca</span><input type="search" id="cerca" placeholder="Nome, muscolo, gesto…" value="${esc(cerca)}"></label>
       <div class="two">${FILTRI.map(sel).join("")}</div>
-      <label class="chk"><input type="checkbox" id="solo-primario" ${solPrimario ? "checked" : ""}> Distretto solo come primario</label>
+      <label class="chk"><input type="checkbox" id="solo-primario" ${solPrimario ? "checked" : ""}> Distretto / muscolo solo come primario</label>
       <button class="btn ghost sm" data-act="azzera" ${attivi || cerca ? "" : "disabled"}>Azzera filtri</button>
     </aside>
     <section>
@@ -230,7 +276,7 @@ function card(e) {
   return `<article class="card">
     <button class="ph" data-act="apri" data-id="${e.id}" aria-label="Apri ${esc(e.nome)}">${im ? `<img src="${esc(im[0])}" alt="" loading="lazy">` : placeholder(e)}</button>
     <div class="bd"><h3>${esc(e.nome)}</h3><div class="alias">${esc(e.alias || "")}</div>
-      <div class="chips">${(e.pattern || []).map((p) => `<span class="chip k">${esc(p)}</span>`).join("")}<span class="chip">${esc(e.lateralita || "")}</span>${(e.fase || []).slice(0, 2).map((p) => `<span class="chip">${esc(p)}</span>`).join("")}${e.specificita === "Gesto-specifico" ? `<span class="chip g">Gesto-specifico</span>` : ""}${e.origine !== "base" ? `<span class="chip g">${e.origine === "mio" ? "Mio" : "Modificato"}</span>` : ""}</div>
+      <div class="chips">${classe(e) === "Fondamentale" ? `<span class="chip f">Fondamentale</span>` : ""}${(e.pattern || []).map((p) => `<span class="chip k">${esc(p)}</span>`).join("")}<span class="chip">${esc(e.lateralita || "")}</span>${(e.fase || []).slice(0, 2).map((p) => `<span class="chip">${esc(p)}</span>`).join("")}${e.specificita === "Gesto-specifico" ? `<span class="chip g">Gesto-specifico</span>` : ""}${e.origine !== "base" ? `<span class="chip g">${e.origine === "mio" ? "Mio" : "Modificato"}</span>` : ""}</div>
       <div class="alias">${esc((e.attrezzatura || []).join(" · "))}</div>
     </div>
     <div class="ft"><button class="btn sm" data-act="apri" data-id="${e.id}">Dettagli</button><button class="btn sm ${inScheda ? "" : "primary"}" data-act="aggiungi" data-id="${e.id}">${inScheda ? "In scheda ✓" : "+ Scheda"}</button></div>
@@ -250,7 +296,7 @@ function dettaglio(id) {
     <div class="dlg-h"><div><h2>${esc(e.nome)}</h2><div class="alias">${esc(e.alias || "")}</div></div><button class="btn ghost sm x" data-act="chiudi" aria-label="Chiudi">✕</button></div>
     <div class="dlg-b">
       ${imgPair(e)}
-      <dl class="tags">${tag("Distretto primario", e.primario)}${tag("Distretti secondari", e.secondari)}${tag("Muscoli", e.muscoli)}${tag("Pattern", e.pattern)}${tag("Catena cinetica", e.catena)}${tag("Carico", e.carico)}${tag("Lateralità", e.lateralita)}${tag("Attrezzatura", e.attrezzatura)}${tag("Regime di contrazione", e.regime)}${tag("Obiettivo", e.obiettivo)}${tag("Fase riabilitativa", e.fase)}${tag("Specificità", e.specificita + (e.gesto ? " – " + e.gesto : ""))}</dl>
+      <dl class="tags">${tag("Distretto primario", e.primario)}${tag("Distretti secondari", e.secondari)}${tag("Gruppi biarticolari", gruppiBi(e))}${tag("Classe", classe(e))}${tag("Muscoli", e.muscoli)}${tag("Pattern", e.pattern)}${tag("Catena cinetica", e.catena)}${tag("Carico", e.carico)}${tag("Lateralità", e.lateralita)}${tag("Attrezzatura", e.attrezzatura)}${tag("Regime di contrazione", e.regime)}${tag("Obiettivo", e.obiettivo)}${tag("Fase riabilitativa", e.fase)}${tag("Specificità", e.specificita + (e.gesto ? " – " + e.gesto : ""))}</dl>
       <div class="sec"><h4>Descrizione</h4><p style="margin:0">${esc(e.descrizione)}</p></div>
       ${lst("Cue esecutivi", e.cue)}
       ${lst("Errori frequenti", e.errori, "err")}
@@ -269,12 +315,13 @@ function dettaglio(id) {
 }
 
 function editor(id) {
-  const e = id ? byId(id) : { id: "", nome: "", alias: "", muscoli: "", primario: "Anca", secondari: [], pattern: [], catena: "Chiusa", carico: "In carico", lateralita: "Bilaterale", attrezzatura: [], regime: [], obiettivo: [], fase: [], specificita: "Generale", gesto: "", img: null, descrizione: "", cue: [], errori: [], progressioni: [], regressioni: [], rif: [] };
+  let e = id ? byId(id) : { id: "", nome: "", alias: "", muscoli: "", primario: "Anca", secondari: [], pattern: [], catena: "Chiusa", carico: "In carico", lateralita: "Bilaterale", attrezzatura: [], regime: [], obiettivo: [], fase: [], specificita: "Generale", gesto: "", img: null, descrizione: "", cue: [], errori: [], progressioni: [], regressioni: [], rif: [] };
+  e = Object.assign({}, e, { gruppi: gruppiBi(e), classe: classe(e) });
   const txt = (k, l, cls) => `<label class="field ${cls || ""}"><span>${l}</span><input type="text" id="ed-${k}" name="${k}" value="${esc(e[k] || "")}"></label>`;
   const area = (k, l, hint) => `<label class="field full"><span>${l}</span><textarea id="ed-${k}" name="${k}" placeholder="${hint || "Una voce per riga"}">${esc(Array.isArray(e[k]) ? e[k].join("\n") : e[k] || "")}</textarea></label>`;
   const single = (k, l, vals) => `<label class="field"><span>${l}</span><select id="ed-${k}" name="${k}">${vals.map((v) => `<option ${e[k] === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label>`;
   const multi = (k, l, vals) => `<fieldset class="field full" style="border:0;padding:0;margin:0"><span>${l}</span><div class="checks">${vals.map((v) => `<label><input type="checkbox" name="${k}" value="${esc(v)}" ${(e[k] || []).includes(v) ? "checked" : ""}>${esc(v)}</label>`).join("")}</div></fieldset>`;
-  const F = Object.fromEntries(FILTRI.map((f) => [f.key, f.valori]));
+  const F = Object.fromEntries(TASSONOMIA.map((f) => [f.key, f.valori]));
   openDlg(`<form class="dlg" id="form-ed" data-id="${esc(id || "")}">
     <div class="dlg-h"><h2>${id ? "Modifica esercizio" : "Nuovo esercizio"}</h2><button type="button" class="btn ghost sm x" data-act="chiudi" aria-label="Chiudi">✕</button></div>
     <div class="dlg-b"><div class="edit-grid">
@@ -282,6 +329,8 @@ function editor(id) {
       ${txt("muscoli", "Muscoli", "full")}
       ${single("primario", "Distretto primario", DISTRETTI)}
       ${multi("secondari", "Distretti secondari", DISTRETTI)}
+      ${multi("gruppi", "Gruppi muscolari biarticolari", GRUPPI.map((g) => g.valore))}
+      ${single("classe", "Fondamentale / complementare", F.classe)}
       ${multi("pattern", "Pattern di movimento", F.pattern)}
       ${single("catena", "Catena cinetica", F.catena)}${single("carico", "Carico", F.carico)}
       ${single("lateralita", "Lateralità", F.lateralita)}${single("specificita", "Specificità", F.specificita)}
@@ -309,8 +358,8 @@ function salvaEditor(form) {
   const fd = new FormData(form);
   const id = form.dataset.id;
   const o = {};
-  ["nome", "alias", "muscoli", "primario", "catena", "carico", "lateralita", "specificita", "gesto", "descrizione"].forEach((k) => (o[k] = (fd.get(k) || "").toString().trim()));
-  ["secondari", "pattern", "attrezzatura", "regime", "obiettivo", "fase"].forEach((k) => (o[k] = fd.getAll(k)));
+  ["nome", "alias", "muscoli", "primario", "classe", "catena", "carico", "lateralita", "specificita", "gesto", "descrizione"].forEach((k) => (o[k] = (fd.get(k) || "").toString().trim()));
+  ["secondari", "gruppi", "pattern", "attrezzatura", "regime", "obiettivo", "fase"].forEach((k) => (o[k] = fd.getAll(k)));
   ["cue", "errori", "progressioni", "regressioni", "rif"].forEach((k) => (o[k] = lines(fd.get(k))));
   if (!o.nome) { toast("Inserisci almeno il nome dell'esercizio"); return; }
   if (!id) { o.id = "mio-" + uid(); o.img = null; custom.nuovi.push(o); }
