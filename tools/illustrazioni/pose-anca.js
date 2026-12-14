@@ -50,9 +50,11 @@ module.exports = [
     { pose: { t: 176, la: {}, lb: {}, aa: { ik: R(176, [16, 16]) }, ab: { ik: R(176, [16, 18]) }, hl: ["la"] }, props: [{ type: "landmine", x: "pelvis", dx: 118, at: "handa" }] },
     { pose: { t: 172, la: { ik: [36, 52] }, lb: { th: -18, sh: -95, ft: 20 }, aa: { ik: R(172, [16, 16]) }, ab: { ik: R(172, [16, 18]) }, hl: ["la", "lb"] }, props: [{ type: "landmine", x: "pelvis", dx: 118, at: "handa" }] }] },
 
-  { id: "90-90", move: [{ j: "kneea", bend: -10 }], frames: [
-    { pose: { view: "front", t: 180, la: { K: [-24, 12], A: [8, 16], ft: 90 }, lb: { K: [36, 6], A: [42, -8], ft: 0 }, aa: { E: [-8, 26], Wr: [8, 40] }, ab: { E: [8, 26], Wr: [-8, 40] }, groundOn: ["kneea"], hl: ["la", "lb"] } },
-    { pose: { view: "front", t: 180, la: { K: [-36, 6], A: [-42, -8], ft: 0 }, lb: { K: [24, 12], A: [-8, 16], ft: 270 }, aa: { E: [-8, 26], Wr: [8, 40] }, ab: { E: [8, 26], Wr: [-8, 40] }, groundOn: ["kneeb"], hl: ["la", "lb"] } }] },
+  { id: "90-90", noFloor: true, frames: [
+    { pose: { view: "front", t: 180, tL: 0.25, root: [150, 92], la: { K: [-6, 40], A: [-46, 42], ft: -90 }, lb: { K: [40, 4], A: [42, -36], ft: 180 }, aa: { E: [-24, 8], Wr: [-30, 26] }, ab: { E: [24, 8], Wr: [30, 26] }, hl: ["la", "lb"] },
+      props: [{ type: "mat", x0: 40, y0: 30, x1: 260, y1: 182, layer: "back" }, { type: "text", x: 150, y: 196, text: "vista dall'alto: gamba davanti e gamba dietro a 90°", size: 10 }] },
+    { pose: { view: "front", t: 180, tL: 0.25, root: [150, 92], la: { K: [-40, 4], A: [-42, -36], ft: 180 }, lb: { K: [6, 40], A: [46, 42], ft: 90 }, aa: { E: [-24, 8], Wr: [-30, 26] }, ab: { E: [24, 8], Wr: [30, 26] }, hl: ["la", "lb"] },
+      props: [{ type: "mat", x0: 40, y0: 30, x1: 260, y1: 182, layer: "back" }, { type: "arc", at: "pelvis", r: 40, a0: 140, a1: 220 }, { type: "text", x: 150, y: 196, text: "le ginocchia ruotano insieme dall'altro lato", size: 10 }] }] },
 
   { id: "suitcase-carry", frames: [
     { pose: o(FSTAND, { la: { th: 0, sh: 0 }, lb: { K: [2, 40], A: [3, 76] }, ab: { ua: 4, fa: 2 }, aa: { ua: -10, fa: -10 } }), props: [{ type: "kb", at: "handb" }] }] },
