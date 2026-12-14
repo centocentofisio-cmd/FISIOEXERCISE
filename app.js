@@ -56,7 +56,7 @@ const TASSONOMIA = [
   { key: "obiettivo", label: "Obiettivo", valori: ["Mobilità", "Controllo motorio", "Forza", "Ipertrofia", "Potenza", "RFD", "Resistenza"], arr: true },
   { key: "fase", label: "Fase riabilitativa", valori: ["Precoce", "Intermedia", "Avanzata", "Ritorno allo sport"], arr: true },
   { key: "specificita", label: "Specificità", valori: ["Generale", "Gesto-specifico"] },
-  { key: "classe", label: "Fondamentali / complementari", valori: ["Fondamentale", "Complementare"] },
+  { key: "classe", label: "Compound / accessori", valori: ["Compound", "Accessorio"] },
 ];
 // Un valore nuovo presente nei file dati (esercizi-*.js) ma non elencato sopra compare comunque in coda.
 (window.ESERCIZI || []).forEach((e) => TASSONOMIA.forEach((f) => {
@@ -82,8 +82,9 @@ const GRUPPI = [
 GRUPPI.forEach((g) => (g.valore = g.valore || g.nome));
 const GRUPPO = Object.fromEntries(GRUPPI.map((g) => [g.valore, g]));
 const ARTICOLAZIONI = DISTRETTI.filter((d) => !GRUPPO[d]);
-const FOND = new Set(window.FONDAMENTALI || []);
-const classe = (e) => e.classe || (FOND.has(e.id) ? "Fondamentale" : "Complementare");
+const FOND = new Set(window.COMPOUND || []);
+const VECCHIA_CLASSE = { Fondamentale: "Compound", Complementare: "Accessorio" }; // valori salvati prima della rinomina
+const classe = (e) => VECCHIA_CLASSE[e.classe] || e.classe || (FOND.has(e.id) ? "Compound" : "Accessorio");
 // Gruppi biarticolari di un esercizio: campo "gruppi" se impostato dall'editor, altrimenti calcolati da distretti e muscoli bersaglio.
 function gruppiBi(e) {
   if (Array.isArray(e.gruppi)) return e.gruppi;
@@ -119,6 +120,7 @@ let scheda = store.get("bozza", null) || nuovaScheda();
 let filtri = store.get("filtri", {});
 // Tiene solo i selettori ancora presenti (i vecchi filtri salvati vengono ignorati).
 filtri = Object.fromEntries(Object.entries(filtri).filter(([k, v]) => v && FILTRI.some((f) => f.key === k)));
+if (VECCHIA_CLASSE[filtri.classe]) filtri.classe = VECCHIA_CLASSE[filtri.classe];
 let solPrimario = false;
 let cerca = "";
 let tab = "esercizi";
@@ -321,7 +323,7 @@ function card(e) {
   return `<article class="card">
     <button class="ph" data-act="apri" data-id="${e.id}" aria-label="Apri ${esc(e.nome)}">${im ? `<img src="${esc(im[0])}" alt="" loading="lazy">` : placeholder(e)}</button>
     <div class="bd"><h3>${esc(e.nome)}</h3><div class="alias">${esc(e.alias || "")}</div>
-      <div class="chips">${classe(e) === "Fondamentale" ? `<span class="chip f">Fondamentale</span>` : ""}${(e.pattern || []).map((p) => `<span class="chip k">${esc(p)}</span>`).join("")}<span class="chip">${esc(e.lateralita || "")}</span>${(e.fase || []).slice(0, 2).map((p) => `<span class="chip">${esc(p)}</span>`).join("")}${e.specificita === "Gesto-specifico" ? `<span class="chip g">Gesto-specifico</span>` : ""}${e.origine !== "base" ? `<span class="chip g">${e.origine === "mio" ? "Mio" : "Modificato"}</span>` : ""}</div>
+      <div class="chips">${classe(e) === "Compound" ? `<span class="chip f">Compound</span>` : ""}${(e.pattern || []).map((p) => `<span class="chip k">${esc(p)}</span>`).join("")}<span class="chip">${esc(e.lateralita || "")}</span>${(e.fase || []).slice(0, 2).map((p) => `<span class="chip">${esc(p)}</span>`).join("")}${e.specificita === "Gesto-specifico" ? `<span class="chip g">Gesto-specifico</span>` : ""}${e.origine !== "base" ? `<span class="chip g">${e.origine === "mio" ? "Mio" : "Modificato"}</span>` : ""}</div>
       <div class="alias">${esc((e.attrezzatura || []).join(" · "))}</div>
     </div>
     <div class="ft"><button class="btn sm" data-act="apri" data-id="${e.id}">Dettagli</button><button class="btn sm ${inScheda ? "" : "primary"}" data-act="aggiungi" data-id="${e.id}">${inScheda ? "In scheda ✓" : "+ Scheda"}</button></div>
@@ -376,7 +378,7 @@ function editor(id) {
       ${single("primario", "Distretto primario", DISTRETTI)}
       ${multi("secondari", "Distretti secondari", DISTRETTI)}
       ${multi("gruppi", "Gruppi muscolari biarticolari", GRUPPI.map((g) => g.valore))}
-      ${single("classe", "Fondamentale / complementare", F.classe)}
+      ${single("classe", "Compound / accessorio", F.classe)}
       ${multi("pattern", "Pattern di movimento", F.pattern)}
       ${single("catena", "Catena cinetica", F.catena)}${single("carico", "Carico", F.carico)}
       ${single("lateralita", "Lateralità", F.lateralita)}${single("specificita", "Specificità", F.specificita)}
