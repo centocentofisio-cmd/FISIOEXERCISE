@@ -58,7 +58,7 @@ function apri(o) {
   st = { o, av: AV.clone(AV.normalizza(o.iniziale || o.predefinito())), f: 0, sel: { k: "anca", lato: "D" }, gambeFerme: true, mod: false };
   const d = dlg();
   d.innerHTML = `<div class="dlg">
-    <div class="dlg-h"><div><h2>Avatar · ${esc(o.nome)}</h2><div class="alias">Tocca un segmento del corpo per selezionarlo, trascina sul disegno per ruotare la vista</div></div><button class="btn ghost sm x" data-av="chiudi" aria-label="Chiudi">✕</button></div>
+    <div class="dlg-h"><div><h2>Avatar · ${esc(o.nome)}</h2><div class="alias">Tocca un segmento per selezionarlo: trascina il segmento o i suoi anelli colorati (uno per asse) per muoverlo; trascina lo sfondo per ruotare la vista</div></div><button class="btn ghost sm x" data-av="chiudi" aria-label="Chiudi">✕</button></div>
     <div class="av-wrap"><div class="av-left">
       <div class="av-row" id="av-fasi"></div>
       <div class="av-prev" id="av-prev"></div>
@@ -80,7 +80,10 @@ function apri(o) {
 /* ---------- disegno ---------- */
 function anteprima() {
   const p = document.getElementById("av-prev"); if (!p) return;
-  p.innerHTML = AV.svgFase(st.av, st.f, { sel: keySel(), num: st.av.fasi.length > 1 ? st.f + 1 : 0, w: "100%", h: "100%" });
+  const key = keySel(), cam = AV.camera(st.av.vista);
+  const rings = st.sel.k === "corpo" ? [] : AV.anelli(st.av, st.f, key, cam);
+  st.rings = rings;
+  p.innerHTML = AV.svgFase(st.av, st.f, { sel: key, num: st.av.fasi.length > 1 ? st.f + 1 : 0, w: "100%", h: "100%", vb: st.vb || null, anelli: rings });
   const v = st.av.vista;
   document.getElementById("av-az").value = norm180(v.az); document.getElementById("av-el").value = v.el;
   document.getElementById("av-az-v").textContent = Math.round(norm180(v.az)) + "°"; document.getElementById("av-el-v").textContent = Math.round(v.el) + "°";
@@ -96,8 +99,8 @@ function tutto() {
   controlli();
   anteprima();
 }
-function slider(id, lab, min, max, val, step) {
-  return `<div class="av-sl"><label for="${id}">${esc(lab)}</label><input type="range" id="${id}" data-sl="${id}" min="${min}" max="${max}" step="${step || 1}" value="${val}"><input type="number" data-sl="${id}" min="${min}" max="${max}" step="${step || 1}" value="${r1(val)}" aria-label="${esc(lab)}"></div>`;
+function slider(id, lab, min, max, val, step, col) {
+  return `<div class="av-sl"><label for="${id}">${col ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${col};margin-right:6px;vertical-align:0"></span>` : ""}${esc(lab)}</label><input type="range" id="${id}" data-sl="${id}" min="${min}" max="${max}" step="${step || 1}" value="${val}"><input type="number" data-sl="${id}" min="${min}" max="${max}" step="${step || 1}" value="${r1(val)}" aria-label="${esc(lab)}"></div>`;
 }
 function controlli() {
   const p = fase(), g = giunto(st.sel.k), key = keySel();
@@ -111,7 +114,8 @@ function controlli() {
     if (p.terra === false) sl += slider("pos1", "Altezza del bacino da terra", 0, 250, pos[1]);
   } else {
     const a = (p.a && p.a[key]) || [];
-    g.g.forEach((d, i) => (sl += slider("g" + i, d[0], d[1], d[2], a[i] || 0)));
+    g.g.forEach((d, i) => (sl += slider("g" + i, d[0], d[1], d[2], a[i] || 0, 1, AV.COL_ASSI[i])));
+    sl += `<p class="av-note">Sul disegno: trascina un anello colorato per ruotare attorno a quell'asse, oppure trascina direttamente il segmento.</p>`;
   }
   if (["bac", "lomb", "tor"].includes(g.k)) {
     sl += slider("vite", "Torsione “a vite” del cingolo scapolare sul bacino, piano trasverso: cingolo verso dx (+) / sx (−)", -90, 90, p.vite || 0);
@@ -237,23 +241,95 @@ function pulisci(av) {
 }
 function chiudi() { const d = dlg(); if (d.open) d.close(); else d.removeAttribute("open"); st = null; }
 
-/* trascinare sul disegno ruota la vista; un tocco seleziona il segmento */
+/* ---------- interazione diretta sul disegno ----------
+   - anello colorato: rotazione attorno a quell'asse (lo spostamento del puntatore lungo l'anello diventa gradi)
+   - segmento: lo si "prende" e lo si trascina; gli angoli del giunto si adattano (cinematica inversa numerica)
+   - sfondo: ruota la vista */
+const ESTREMO = { corpo: "P", bac: "chest", lomb: "chest", tor: "chest", cerv: "head" };
+function dofs(key) {
+  const g = giunto(segno(key).k);
+  if (g.pos) return fase().terra === false ? [0, 1, 2] : [0, 2];
+  return g.g.map((_, i) => i);
+}
+function leggi(p, key, d) { return giunto(segno(key).k).pos ? (p.pos || [0, 95, 0])[d] : ((p.a && p.a[key]) || [])[d] || 0; }
+function limita(key, d, v) { const g = giunto(segno(key).k); if (g.pos) return d === 1 ? Math.max(0, Math.min(250, v)) : Math.max(-300, Math.min(300, v)); return Math.max(g.g[d][1], Math.min(g.g[d][2], v)); }
+function scrivi(p, key, d, v) {
+  const g = giunto(segno(key).k); v = limita(key, d, v);
+  if (g.pos) { const q = AV.clone(p); q.pos = (q.pos || [0, 95, 0]).slice(); q.pos[d] = v; return q; }
+  if (g.k === "bac" && st.gambeFerme) { const a = AV.clone(((p.a && p.a.bac) || [0, 0, 0])); while (a.length < 3) a.push(0); a[d] = v; return AV.bacinoGambeFerme(p, a); }
+  return AV.conAngolo(p, key, d, v);
+}
+function estremo(p, key, cam) { const s = segno(key); const j = ESTREMO[s.k] || AV.puntoSeg(key); return cam.d(AV.solve(p).J[j]); }
+function puntoSvg(e) {
+  const svg = document.querySelector("#av-prev svg"); if (!svg || !svg.getScreenCTM) return null;
+  const q = svg.createSVGPoint(); q.x = e.clientX; q.y = e.clientY; const m = svg.getScreenCTM(); if (!m) return null;
+  const r = q.matrixTransform(m.inverse()); return [r.x, r.y];
+}
+function aggiornaCursori() {
+  const p = fase(), key = keySel();
+  dofs(key).forEach((d) => { const id = giunto(st.sel.k).pos ? "pos" + d : "g" + d; const v = r1(leggi(p, key, d)); document.querySelectorAll(`#av-ctrl [data-sl="${id}"]`).forEach((x) => (x.value = v)); });
+}
 function bindPrev() {
   const el = document.getElementById("av-prev");
-  let down = null;
-  el.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, az: st.av.vista.az, el: st.av.vista.el, moved: false, t: e.target }; try { el.setPointerCapture(e.pointerId); } catch (x) {} });
+  let dr = null;
+  el.addEventListener("pointerdown", (e) => {
+    const pS = puntoSvg(e);
+    const ring = e.target.closest && e.target.closest("[data-ring]");
+    const seg = e.target.closest && e.target.closest("[data-seg]");
+    dr = { x: e.clientX, y: e.clientY, p0: pS, last: pS, az: st.av.vista.az, el: st.av.vista.el, moved: false, seg: seg && seg.dataset.seg };
+    if (ring && pS) { dr.tipo = "anello"; dr.i = +ring.dataset.ring; }
+    else if (seg && pS) dr.tipo = "segmento";
+    else dr.tipo = "vista";
+    if (dr.tipo !== "vista") st.vb = AV.vbDi(st.av); // inquadratura ferma durante il trascinamento
+    try { el.setPointerCapture(e.pointerId); } catch (x) {}
+    e.preventDefault();
+  });
   el.addEventListener("pointermove", (e) => {
-    if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y;
-    if (!down.moved && Math.hypot(dx, dy) < 5) return;
-    down.moved = true; el.style.cursor = "grabbing";
-    st.av.vista = { az: down.az - dx * 0.6, el: Math.max(-20, Math.min(90, down.el + dy * 0.5)) }; st.mod = true; anteprima();
+    if (!dr) return; const dx = e.clientX - dr.x, dy = e.clientY - dr.y;
+    if (!dr.moved && Math.hypot(dx, dy) < 4) return;
+    if (!dr.moved) {
+      dr.moved = true; el.style.cursor = "grabbing";
+      if (dr.tipo === "segmento" && dr.seg !== keySel()) { st.sel = segno(dr.seg); controlli(); }
+      if (dr.tipo === "segmento") { dr.key = keySel(); dr.e0 = estremo(fase(), dr.key, AV.camera(st.av.vista)); }
+    }
+    const pS = puntoSvg(e); const cam = AV.camera(st.av.vista);
+    if (dr.tipo === "vista") { st.av.vista = { az: dr.az - dx * 0.6, el: Math.max(-20, Math.min(90, dr.el + dy * 0.5)) }; st.mod = true; anteprima(); return; }
+    if (!pS) return;
+    const key = keySel();
+    if (dr.tipo === "anello") {
+      const g = (st.rings || []).find((x) => x.i === dr.i); if (!g) return;
+      // tangente dell'anello nel punto più vicino al puntatore: gradi = spostamento lungo la tangente / raggio proiettato
+      let k = 0, best = Infinity; g.pts.forEach((q, n) => { const d2 = (q[0] - pS[0]) ** 2 + (q[1] - pS[1]) ** 2; if (d2 < best) { best = d2; k = n; } });
+      let t = g.tan[k]; let l2 = t[0] * t[0] + t[1] * t[1]; const min = (0.35 * g.r) ** 2;
+      if (l2 < min) { const l = Math.sqrt(l2) || 1; t = l2 > 1e-6 ? [t[0] / l * 0.35 * g.r, t[1] / l * 0.35 * g.r] : [0.35 * g.r, 0]; l2 = min; }
+      const dth = ((pS[0] - dr.last[0]) * t[0] + (pS[1] - dr.last[1]) * t[1]) / l2 * 180 / Math.PI;
+      const v = leggi(fase(), key, dr.i) + dth;
+      st.av.fasi[st.f] = scrivi(fase(), key, dr.i, Math.round(v * 10) / 10);
+    } else {
+      // cinematica inversa: porta l'estremo del segmento sotto il puntatore (minimi quadrati smorzati, 2D)
+      const tgt = [dr.e0[0] + pS[0] - dr.p0[0], dr.e0[1] + pS[1] - dr.p0[1]];
+      const ds = dofs(key);
+      for (let it = 0; it < 4; it++) {
+        const p = fase(); const e0 = estremo(p, key, cam); const err = [tgt[0] - e0[0], tgt[1] - e0[1]];
+        if (Math.hypot(err[0], err[1]) < 0.4) break;
+        const Jc = ds.map((d) => { const e1 = estremo(scrivi(p, key, d, leggi(p, key, d) + 1), key, cam); return [e1[0] - e0[0], e1[1] - e0[1]]; });
+        let a = 0.25, b = 0, c = 0.25; Jc.forEach((j) => { a += j[0] * j[0]; b += j[0] * j[1]; c += j[1] * j[1]; });
+        const det = a * c - b * b; if (Math.abs(det) < 1e-9) break;
+        const y = [(c * err[0] - b * err[1]) / det, (-b * err[0] + a * err[1]) / det];
+        let q = p;
+        ds.forEach((d, n) => { let dq = Jc[n][0] * y[0] + Jc[n][1] * y[1]; dq = Math.max(-12, Math.min(12, dq)); q = scrivi(q, key, d, Math.round((leggi(q, key, d) + dq) * 10) / 10); });
+        st.av.fasi[st.f] = q;
+      }
+    }
+    dr.last = pS; st.mod = true; aggiornaCursori(); anteprima();
   });
   const up = () => {
-    if (!down) return; el.style.cursor = "";
-    if (!down.moved) { const s = down.t.closest && down.t.closest("[data-seg]"); if (s) { st.sel = segno(s.dataset.seg); controlli(); anteprima(); } }
-    down = null;
+    if (!dr) return; el.style.cursor = "";
+    if (!dr.moved && dr.tipo !== "vista" && dr.seg) { st.sel = segno(dr.seg); controlli(); }
+    const fine = dr.tipo !== "vista"; dr = null; st.vb = null;
+    if (fine) { controlli(); } anteprima();
   };
-  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", () => { down = null; el.style.cursor = ""; });
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
 }
 
 window.AvatarEditor = { apri };
