@@ -1,0 +1,438 @@
+{
+ "crediti": {
+  "blausen": {
+   "autore": "BruceBlaus (Blausen Medical)",
+   "licenza": "CC BY-SA 4.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/User:BruceBlaus"
+  },
+  "tyler": {
+   "autore": "Kazi et al., Cureus 2023 (doi:10.7759/cureus.46799)",
+   "licenza": "CC BY 3.0",
+   "licurl": "https://creativecommons.org/licenses/by/3.0/",
+   "fonte": "PubMed Central",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10634653/"
+  },
+  "sundstrup": {
+   "autore": "Sundstrup et al., BMC Musculoskelet Disord 2013 (doi:10.1186/1471-2474-14-67)",
+   "licenza": "CC BY 2.0",
+   "licurl": "https://creativecommons.org/licenses/by/2.0/",
+   "fonte": "PubMed Central",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3606231/"
+  },
+  "copenhagen": {
+   "autore": "Alonso-Fernández et al., IJERPH 2022 (doi:10.3390/ijerph19116563)",
+   "licenza": "CC BY 4.0",
+   "licurl": "https://creativecommons.org/licenses/by/4.0/",
+   "fonte": "PubMed Central",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9180184/"
+  },
+  "partida": {
+   "autore": "Partida-Márquez et al., Surg Endosc 2025 (doi:10.1007/s00464-025-12077-6)",
+   "licenza": "CC BY 4.0",
+   "licurl": "https://creativecommons.org/licenses/by/4.0/",
+   "fonte": "PubMed Central",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12500757/"
+  },
+  "fedb": {
+   "autore": "free-exercise-db (yuhonas)",
+   "licenza": "Unlicense (pubblico dominio)",
+   "licurl": "https://unlicense.org/",
+   "fonte": "GitHub",
+   "url": "https://github.com/yuhonas/free-exercise-db"
+  },
+  "everkinetic": {
+   "autore": "Everkinetic",
+   "licenza": "CC BY-SA 4.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "fonte": "GitHub everkinetic/data",
+   "url": "https://github.com/everkinetic/data"
+  },
+  "balanceboard": {
+   "autore": "Playces",
+   "licenza": "CC BY-SA 3.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Training_auf_dem_Balance_Board.jpg"
+  }
+ },
+ "esercizi": [
+  {
+   "id": "pc-calf-raise-mono",
+   "cr": "blausen",
+   "img": [
+    {
+     "f": "Exercise_Heel_Raise_One_Leg.png"
+    }
+   ]
+  },
+  {
+   "id": "lomb-rotazione-supina",
+   "cr": "blausen",
+   "img": [
+    {
+     "f": "Exercise_Lower_Trunk_Rotation.png"
+    }
+   ]
+  },
+  {
+   "id": "pm-pronosupinazione-attiva",
+   "cr": "blausen",
+   "match": "simile (con manubrio a leva)",
+   "img": [
+    {
+     "f": "Exercise_Forearm_Rotation.png"
+    }
+   ]
+  },
+  {
+   "id": "gom-pronosupinazione-attiva",
+   "cr": "blausen",
+   "match": "simile (con manubrio a leva)",
+   "img": [
+    {
+     "f": "Exercise_Forearm_Rotation.png"
+    }
+   ]
+  },
+  {
+   "id": "pm-estensione-dita-elastico",
+   "cr": "sundstrup",
+   "img": [
+    {
+     "f": "PMC3606231_F2.jpg",
+     "crop": [
+      312,
+      514,
+      594,
+      660
+     ],
+     "mask": [
+      [
+       0,
+       0,
+       24,
+       30
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pm-hand-gripper",
+   "cr": "sundstrup",
+   "img": [
+    {
+     "f": "PMC3606231_F2.jpg",
+     "crop": [
+      7,
+      514,
+      288,
+      660
+     ],
+     "mask": [
+      [
+       0,
+       0,
+       24,
+       30
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pm-deviazione-radiale",
+   "cr": "sundstrup",
+   "img": [
+    {
+     "f": "PMC3606231_F2.jpg",
+     "crop": [
+      7,
+      175,
+      288,
+      320
+     ],
+     "mask": [
+      [
+       0,
+       0,
+       24,
+       30
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pm-deviazione-ulnare",
+   "cr": "sundstrup",
+   "img": [
+    {
+     "f": "PMC3606231_F2.jpg",
+     "crop": [
+      312,
+      175,
+      594,
+      320
+     ],
+     "mask": [
+      [
+       0,
+       0,
+       24,
+       30
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-diagonale-d2",
+   "cr": "sundstrup",
+   "match": "simile (diagonale con elastico)",
+   "img": [
+    {
+     "f": "PMC3606231_F2.jpg",
+     "crop": [
+      312,
+      6,
+      594,
+      151
+     ],
+     "mask": [
+      [
+       0,
+       0,
+       24,
+       30
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pm-tyler-twist",
+   "cr": "tyler",
+   "img": [
+    {
+     "f": "PMC10634653_FIG2.jpg"
+    },
+    {
+     "f": "PMC10634653_FIG3.jpg"
+    }
+   ]
+  },
+  {
+   "id": "gom-tyler-twist",
+   "cr": "tyler",
+   "img": [
+    {
+     "f": "PMC10634653_FIG2.jpg"
+    },
+    {
+     "f": "PMC10634653_FIG3.jpg"
+    }
+   ]
+  },
+  {
+   "id": "copenhagen",
+   "cr": "copenhagen",
+   "img": [
+    {
+     "f": "PMC9180184_ijerph-19-06563-f001.jpg",
+     "crop": [
+      10,
+      13,
+      643,
+      345
+     ]
+    },
+    {
+     "f": "PMC9180184_ijerph-19-06563-f001.jpg",
+     "crop": [
+      10,
+      700,
+      643,
+      1065
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cerv-rotazione-attiva",
+   "cr": "partida",
+   "match": "simile (vista da dietro)",
+   "img": [
+    {
+     "f": "PMC12500757_Fig2.jpg",
+     "crop": [
+      500,
+      0,
+      749,
+      283
+     ]
+    },
+    {
+     "f": "PMC12500757_Fig2.jpg",
+     "crop": [
+      0,
+      283,
+      250,
+      566
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pull-through-cavo",
+   "cr": "fedb",
+   "img": [
+    {
+     "f": "Pull_Through_0.jpg"
+    },
+    {
+     "f": "Pull_Through_1.jpg"
+    }
+   ]
+  },
+  {
+   "id": "core-panca-manubrio-mono",
+   "cr": "fedb",
+   "img": [
+    {
+     "f": "One_Arm_Dumbbell_Bench_Press_0.jpg"
+    },
+    {
+     "f": "One_Arm_Dumbbell_Bench_Press_1.jpg"
+    }
+   ]
+  },
+  {
+   "id": "tor-landmine-rotational-press",
+   "cr": "fedb",
+   "match": "simile (spinta al landmine in piedi)",
+   "img": [
+    {
+     "f": "Landmine_Linear_Jammer_0.jpg"
+    },
+    {
+     "f": "Landmine_Linear_Jammer_1.jpg"
+    }
+   ]
+  },
+  {
+   "id": "lomb-reverse-hyper",
+   "cr": "fedb",
+   "img": [
+    {
+     "f": "sp/free-exercise-db/Reverse_Hyperextension/0.jpg"
+    },
+    {
+     "f": "sp/free-exercise-db/Reverse_Hyperextension/1.jpg"
+    }
+   ]
+  },
+  {
+   "id": "gin-cambio-direzione",
+   "cr": "fedb",
+   "match": "simile (cambio attorno al cono)",
+   "img": [
+    {
+     "f": "sp/free-exercise-db/Single-Cone_Sprint_Drill/0.jpg"
+    },
+    {
+     "f": "sp/free-exercise-db/Single-Cone_Sprint_Drill/1.jpg"
+    }
+   ]
+  },
+  {
+   "id": "riab-cambio-direzione-reattivo",
+   "cr": "fedb",
+   "match": "simile (cambio attorno al cono)",
+   "img": [
+    {
+     "f": "sp/free-exercise-db/Single-Cone_Sprint_Drill/0.jpg"
+    },
+    {
+     "f": "sp/free-exercise-db/Single-Cone_Sprint_Drill/1.jpg"
+    }
+   ]
+  },
+  {
+   "id": "core-mb-lancio-rotazionale",
+   "cr": "fedb",
+   "match": "simile (passaggio rotazionale a coppie)",
+   "img": [
+    {
+     "f": "sp/free-exercise-db/Medicine_Ball_Full_Twist/0.jpg"
+    },
+    {
+     "f": "sp/free-exercise-db/Medicine_Ball_Full_Twist/1.jpg"
+    }
+   ]
+  },
+  {
+   "id": "core-salto-lancio-mb",
+   "cr": "fedb",
+   "match": "simile (lancio esplosivo dal basso)",
+   "img": [
+    {
+     "f": "sp/free-exercise-db/Medicine_Ball_Scoop_Throw/0.jpg"
+    },
+    {
+     "f": "sp/free-exercise-db/Medicine_Ball_Scoop_Throw/1.jpg"
+    }
+   ]
+  },
+  {
+   "id": "gin-atterraggio-bipodalico",
+   "cr": "fedb",
+   "img": [
+    {
+     "f": "sp/free-exercise-db/Depth_Jump_Leap/0.jpg"
+    },
+    {
+     "f": "sp/free-exercise-db/Depth_Jump_Leap/1.jpg"
+    }
+   ]
+  },
+  {
+   "id": "plio-line-hop-laterale",
+   "cr": "fedb",
+   "match": "simile (saltelli laterali sopra coni bassi)",
+   "img": [
+    {
+     "f": "sp/free-exercise-db/Lateral_Cone_Hops/0.jpg"
+    },
+    {
+     "f": "sp/free-exercise-db/Lateral_Cone_Hops/1.jpg"
+    }
+   ]
+  },
+  {
+   "id": "core-attivazione-trasverso",
+   "cr": "everkinetic",
+   "match": "simile (drawing-in in quadrupedia)",
+   "img": [
+    {
+     "f": "sp/everkinetic/stationary-abdominal-draw-in-relaxation.png"
+    },
+    {
+     "f": "sp/everkinetic/stationary-abdominal-draw-in-tension.png"
+    }
+   ]
+  },
+  {
+   "id": "riab-perturbazioni-tavole",
+   "cr": "balanceboard",
+   "match": "simile (tavola oscillante)",
+   "img": [
+    {
+     "f": "sp/wikimedia/Training_auf_dem_Balance_Board.jpg"
+    }
+   ]
+  }
+ ]
+}
