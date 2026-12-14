@@ -109,7 +109,8 @@ function fk(p) {
     J["toe" + S] = at(F["ft" + S], J["ankle" + S], [15, -4, 0]);
     // cingolo scapolare e arto superiore
     const cg = ang(p, "cing" + S), sa = ang(p, "spalla" + S), go = ang(p, "gom" + S), po = ang(p, "polso" + S);
-    J["sho" + S] = at(mm(F.tor, Ry(s * cg[1]), Rx(-s * cg[0])), J.chest, [0, -1.5, s * L.clav]);
+    F["cing" + S] = mm(F.tor, Ry(s * cg[1]), Rx(-s * cg[0]));
+    J["sho" + S] = at(F["cing" + S], J.chest, [0, -1.5, s * L.clav]);
     F["ua" + S] = mm(F.tor, Rz(sa[0]), Rx(-s * sa[1]), Ry(s * sa[2]));
     J["elb" + S] = at(F["ua" + S], J["sho" + S], [0, -L.ua, 0]);
     F["fa" + S] = mul(F["ua" + S], Rz(go[0]));
@@ -440,6 +441,7 @@ function svgFase(av0, i, opt) {
       o += freccia(lerp(a, b, 0.18), lerp(a, b, 0.89));
     }
   }
+  if (opt.anelli) o += anelliSvg(opt.anelli);
   if (opt.sel) {
     const c = sc.S.J[giuntoPerno(opt.sel)];
     if (c) { const q = cam.d(c); o += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="6.5" fill="none" stroke="#E0703A" stroke-width="2.2" stroke-dasharray="3 2" pointer-events="none"/>`; }
@@ -450,9 +452,51 @@ function svgFase(av0, i, opt) {
   const t = opt.title ? `<title>${String(opt.title).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</title>` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(" ")}" width="${opt.w || 300}" height="${opt.h || 200}" role="img">${t}${o}</svg>`;
 }
+/* ---------- maniglie di rotazione (editor) ----------
+   Per ogni grado di libertà del giunto selezionato: asse di rotazione nel mondo, ricavato numericamente
+   (variazione di 1° dell'angolo → rotazione del segmento distale), e anello perpendicolare all'asse. */
+const COL_ASSI = ["#D64545", "#2E9B5B", "#3B6FD6"];
+const FRAME_DOF = { bac: ["bac"], lomb: ["lomb"], tor: ["tor"], cerv: ["cerv"], cing: ["cing"], spalla: ["ua"], gom: ["fa", "hd"], polso: ["hd"], anca: ["th"], gin: ["sh"], cav: ["ft"] };
+function conAngolo(p, key, i, v) { const q = clone(p); q.a = q.a || {}; const a = ang(q, key); a[i] = v; q.a[key] = a; return q; }
+function anelli(av0, f, key, cam) {
+  const av = normalizza(av0); cam = cam || camera(av.vista);
+  const m = key.match(/^(.*?)([DS])?$/), base = m[1], lato = m[2] || "";
+  const fr = FRAME_DOF[base]; if (!fr) return [];
+  const p = av.fasi[f]; const S0 = solve(p); const pivot = S0.J[giuntoPerno(key)];
+  const n = NG[base], out = [];
+  for (let i = 0; i < n; i++) {
+    const fk1 = fk(conAngolo(p, key, i, ang(p, key)[i] + 1));
+    const nm = (fr[i] || fr[0]) + lato;
+    const R = mul(fk1.F[nm], tr(fk(p).F[nm]));
+    let ax = [R[7] - R[5], R[2] - R[6], R[3] - R[1]]; if (len(ax) < 1e-6) continue; ax = norm(ax);
+    let u = cross(ax, [0, 1, 0]); if (len(u) < 0.2) u = cross(ax, [1, 0, 0]); u = norm(u); const w = cross(ax, u);
+    const r = 15 + i * 6.5, pts3 = [], pts = [], tan = [];
+    for (let k = 0; k < 48; k++) {
+      const t = (k / 48) * 2 * Math.PI, rv = add(scl(u, r * Math.cos(t)), scl(w, r * Math.sin(t)));
+      pts3.push(add(pivot, rv)); pts.push(cam.d(add(pivot, rv)));
+      const tv = cross(ax, rv); tan.push([dot(tv, cam.r), -dot(tv, cam.u)]);
+    }
+    out.push({ i, ax, pivot, r, pts, tan, col: COL_ASSI[i] });
+  }
+  return out;
+}
+function anelliSvg(rings) {
+  let o = "";
+  for (const g of rings) {
+    const d = "M" + g.pts.map(pt).join(" L") + " Z";
+    o += `<path d="${d}" fill="none" stroke="#fff" stroke-width="4.2" opacity="0.8" pointer-events="none"/><path d="${d}" fill="none" stroke="${g.col}" stroke-width="2.2"/>`;
+    // freccia nel verso positivo, dove l'anello si vede meglio
+    let best = 0; g.tan.forEach((t, k) => { if (Math.hypot(t[0], t[1]) > Math.hypot(g.tan[best][0], g.tan[best][1])) best = k; });
+    const t = g.tan[best], l = Math.hypot(t[0], t[1]) || 1, ux = t[0] / l, uy = t[1] / l, c = g.pts[best];
+    o += `<path d="M${pt([c[0] + ux * 5, c[1] + uy * 5])} L${pt([c[0] - ux * 2 - uy * 3.6, c[1] - uy * 2 + ux * 3.6])} L${pt([c[0] - ux * 2 + uy * 3.6, c[1] - uy * 2 - ux * 3.6])} Z" fill="${g.col}" stroke="#fff" stroke-width="0.8"/>`;
+    o += `<path d="${d}" fill="none" stroke="transparent" stroke-width="11" data-ring="${g.i}" style="cursor:grab"/>`;
+  }
+  return o;
+}
 // perno dell'articolazione selezionata (dove si disegna il cerchio nell'editor)
 const PERNO = { lomb: "P", tor: "mid", cerv: "chest", cing: "sho", spalla: "sho", gom: "elb", polso: "wri", anca: "hip", gin: "knee", cav: "ankle" };
 function giuntoPerno(k) { const m = k.match(/^(.*?)([DS])?$/); const b = PERNO[m[1]]; if (!b) return "P"; return /^(P|mid|chest)$/.test(b) ? b : b + (m[2] || "D"); }
+function vbDi(av0) { const av = normalizza(av0); return inquadra(av, camera(av.vista)); }
 function svgTutte(av0, title) {
   const av = normalizza(av0); const cam = camera(av.vista); const vb = inquadra(av, cam);
   return av.fasi.map((_, i) => svgFase(av, i, { vb, num: av.fasi.length > 1 ? i + 1 : 0, title: title ? title + (av.fasi.length > 1 ? (i ? " – posizione finale" : " – posizione iniziale") : "") : "" }));
@@ -571,7 +615,7 @@ function fit(V, vista) {
   return out;
 }
 
-const API = { GIUNTI, VISTE, ATTREZZI, POSE, NOMI_POSE, L, fk, solve, camera, svgFase, svgTutte, dataUri, normalizza, specchia, bacinoGambeFerme, vite, fit, puntoSeg, quotaMin, clone,
+const API = { anelli, conAngolo, vbDi, giuntoPerno, COL_ASSI, GIUNTI, VISTE, ATTREZZI, POSE, NOMI_POSE, L, fk, solve, camera, svgFase, svgTutte, dataUri, normalizza, specchia, bacinoGambeFerme, vite, fit, puntoSeg, quotaMin, clone,
   _m: { Rx, Ry, Rz, mul, mm, mv, tr, eulZXY, eulYXZ, matBac, angBac, norm, sub, add, scl, dot, cross, len } };
 if (typeof module !== "undefined" && module.exports) module.exports = API;
 else root.AVATAR = API;
