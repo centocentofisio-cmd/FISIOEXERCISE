@@ -31,3 +31,4 @@ Le immagini in lib/ sono ritagliate e messe su fondo bianco 3:2. Per le CC BY-SA
 | plio-line-hop-laterale | simile (saltelli laterali sopra coni bassi) | free-exercise-db (yuhonas) | [Unlicense (pubblico dominio)](https://unlicense.org/) | [GitHub](https://github.com/yuhonas/free-exercise-db) |
 | core-attivazione-trasverso | simile (drawing-in in quadrupedia) | Everkinetic | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [GitHub everkinetic/data](https://github.com/everkinetic/data) |
 | riab-perturbazioni-tavole | simile (tavola oscillante) | Playces | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Training_auf_dem_Balance_Board.jpg) |
+| sp-sleeper | esatta | Tawfik et al., Cureus 2022 (doi:10.7759/cureus.22600) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC8958151/) |

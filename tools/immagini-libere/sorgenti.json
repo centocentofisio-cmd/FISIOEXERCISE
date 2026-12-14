@@ -55,6 +55,13 @@
    "licurl": "https://creativecommons.org/licenses/by-sa/3.0/",
    "fonte": "Wikimedia Commons",
    "url": "https://commons.wikimedia.org/wiki/File:Training_auf_dem_Balance_Board.jpg"
+  },
+  "sleeper": {
+   "autore": "Tawfik et al., Cureus 2022 (doi:10.7759/cureus.22600)",
+   "licenza": "CC BY 3.0",
+   "licurl": "https://creativecommons.org/licenses/by/3.0/",
+   "fonte": "PubMed Central",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8958151/"
   }
  },
  "esercizi": [
@@ -431,6 +438,46 @@
    "img": [
     {
      "f": "sp/wikimedia/Training_auf_dem_Balance_Board.jpg"
+    }
+   ]
+  },
+  {
+   "id": "sp-sleeper",
+   "cr": "sleeper",
+   "img": [
+    {
+     "f": "PMC8958151_FIG1.jpg",
+     "crop": [
+      0,
+      0,
+      374,
+      277
+     ],
+     "mask": [
+      [
+       0,
+       0,
+       22,
+       22
+      ]
+     ]
+    },
+    {
+     "f": "PMC8958151_FIG1.jpg",
+     "crop": [
+      376,
+      0,
+      750,
+      277
+     ],
+     "mask": [
+      [
+       0,
+       0,
+       22,
+       22
+      ]
+     ]
     }
    ]
   }

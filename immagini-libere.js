@@ -290,5 +290,17 @@ window.IMMAGINI_LIBERE = {
    "fonte": "Wikimedia Commons",
    "url": "https://commons.wikimedia.org/wiki/File:Training_auf_dem_Balance_Board.jpg"
   }
+ },
+ "sp-sleeper": {
+  "f": [
+   "lib/sp-sleeper/0.jpg",
+   "lib/sp-sleeper/1.jpg"
+  ],
+  "c": {
+   "autore": "Tawfik et al., Cureus 2022 (doi:10.7759/cureus.22600)",
+   "licenza": "CC BY 3.0",
+   "fonte": "PubMed Central",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8958151/"
+  }
  }
 };
