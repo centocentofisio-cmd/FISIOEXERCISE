@@ -35,7 +35,7 @@ const KB_RACK = { type: "kb", at: ["handa", 4, -2] };
 function diagram(inner, caption) { return H.bg() + `<rect x="20" y="16" width="260" height="154" rx="8" fill="#D9E6E3"/>` + inner + H.label(150, 190, caption, 11); }
 function dot(x, y, t, col) { return `<circle cx="${x}" cy="${y}" r="11" fill="${col || C.hl}"/><text x="${x}" y="${y + 4}" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">${t}</text>`; }
 function person(x, y) { return `<circle cx="${x}" cy="${y}" r="9" fill="${C.near}"/><rect x="${x - 14}" y="${y - 5}" width="28" height="10" rx="5" fill="${C.near}" opacity="0.8"/>`; }
-const dash = (a, b, bend) => M.arrowPath(a, b, bend).replace('stroke-width="2.6"', 'stroke-width="2.4" stroke-dasharray="5 4"');
+const dash = (a, b, bend) => M.arrowPath(a, b, bend).replace('stroke-width="2.6"', 'stroke-width="2.4"').replace('stroke-dasharray="0"', 'stroke-dasharray="5 4"');
 
 module.exports = [
   /* ---------- CORE ---------- */
@@ -48,7 +48,7 @@ module.exports = [
     { pose: { t: 96, la: { th: -84, sh: -84 }, aa: { ua: 36, fa: 92 }, ab: { ua: 36, fa: 92 }, hl: ["aa"] }, props: [{ type: "slider", under: "toea" }, { type: "arrow", from: ["pelvis", 10, -22], to: ["pelvis", -14, -22] }] }] },
 
   { id: "core-stir-the-pot", frames: [
-    { pose: { t: 106, la: { th: -74, sh: -74 }, aa: { ua: 6, fa: 92 }, ab: { ua: 6, fa: 92 }, groundOn: ["toea"], ignoreGround: [6, 7, 8, 9] }, props: (J) => [{ type: "ballFloor", x: J.elbowa[0] + 10, r: (186 - J.elbowa[1] - 5) / 2 }, { type: "arc", at: ["elbowa", 10, 0], r: 16, ry: 7, a0: 200, a1: 520 / 1.5 }] }] },
+    { pose: { t: 135, la: { th: -45, sh: -45 }, aa: { ua: 6, fa: 92 }, ab: { ua: 6, fa: 92 }, groundOn: ["toea"], ignoreGround: [6, 7, 8, 9] }, props: (J) => [{ type: "ballFloor", x: J.elbowa[0] + 20, r: (186 - J.elbowa[1] - 3) / 2 }, { type: "arc", at: ["elbowa", 14, 0], r: 16, ry: 7, a0: 200, a1: 520 / 1.5 }] }] },
 
   { id: "core-side-plank-ginocchia", anchor: "shoulder", move: [{ j: "pelvis", bend: 6 }], frames: [
     { pose: { view: "front", t: 238, la: { th: 46, sh: 40, shL: 0.35 }, lb: { th: 50, sh: 44, shL: 0.35 }, aa: { E: [-2, 26], Wr: [-24, 30] }, ab: { E: [14, 6], Wr: [24, 18] }, groundOn: ["elbowa"] } },

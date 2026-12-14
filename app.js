@@ -186,7 +186,22 @@ function immagini(e) {
   const f = FOTO[e.id];
   if (f && (f[0] || f[1])) return f.filter(Boolean);
   if (e.img) return ["img/" + e.img + "/0.jpg", "img/" + e.img + "/1.jpg"];
+  const lib = libera(e);
+  if (lib) return lib.f.slice();
   return illustrazioni(e);
+}
+// Immagini con licenza libera (Wikimedia Commons, articoli open access, ecc.): elenco e crediti in immagini-libere.js
+function libera(e) {
+  const l = window.IMMAGINI_LIBERE && window.IMMAGINI_LIBERE[e.id];
+  return l && l.f && l.f.length ? l : null;
+}
+// riga di attribuzione richiesta dalle licenze CC BY / CC BY-SA (solo se l'immagine mostrata viene da immagini-libere.js)
+function creditoImg(e) {
+  const f = FOTO[e.id];
+  if ((f && (f[0] || f[1])) || e.img) return "";
+  const l = libera(e);
+  if (!l || !l.c) return "";
+  return `Immagine: ${l.c.autore}, ${l.c.licenza}${l.c.mod ? " (" + l.c.mod + ")" : ""}, via ${l.c.fonte}`;
 }
 // Illustrazioni originali FISIOEXERCISE (SVG) per gli esercizi senza foto libere.
 function illustrazioni(e) {
@@ -209,8 +224,11 @@ function placeholder(e) {
 function imgPair(e, cls) {
   const im = immagini(e);
   if (!im) return `<div class="${cls || "pair"}"><figure>${placeholder(e)}</figure></div>`;
-  const cap = ["Posizione iniziale", "Posizione finale"];
-  return `<div class="${cls || "pair"}">${im.map((src, i) => `<figure><img src="${esc(src)}" alt="${esc(e.nome)}: ${cap[i] || ""}" loading="lazy">${cls ? "" : `<figcaption>${cap[i] || ""}</figcaption>`}</figure>`).join("")}</div>`;
+  const cap = im.length > 1 ? ["Posizione iniziale", "Posizione finale"] : [""];
+  const cr = cls ? "" : creditoImg(e);
+  const l = libera(e);
+  const link = cr && l.c.url ? ` <a href="${esc(l.c.url)}" target="_blank" rel="noopener">fonte</a>` : "";
+  return `<div class="${cls || "pair"}${!cls && im.length === 1 ? " one" : ""}">${im.map((src, i) => `<figure><img src="${esc(src)}" alt="${esc(e.nome)}${cap[i] ? ": " + cap[i] : ""}" loading="lazy">${cls || !cap[i] ? "" : `<figcaption>${cap[i]}</figcaption>`}</figure>`).join("")}</div>${cr ? `<p class="img-cred">${esc(cr)}${link}</p>` : ""}`;
 }
 
 /* ---------- filtro ---------- */
@@ -589,7 +607,7 @@ function viewImpostazioni() {
       Una volta installata si apre come un'app e funziona anche senza internet (le foto vengono salvate al primo avvio).</p>
       <p class="note" style="margin:0"><b>Pacchetto da scaricare:</b> github.com/centocentofisio-cmd/FISIOEXERCISE/archive/refs/heads/main.zip. Scompatta e apri <code>index.html</code> nel browser. Le schede salvate restano separate da quelle della versione online: spostale con Esporta/Importa backup.</p>
     </div>
-    <div class="panel"><h3>Fonti</h3><p class="note" style="margin:0">Foto: <b>free-exercise-db</b> (github.com/yuhonas/free-exercise-db), licenza Unlicense, pubblico dominio. Illustrazioni: disegni originali FISIOEXERCISE (posizione iniziale e finale), creati per questa app. Gli esercizi senza immagini mostrano un segnaposto: puoi caricare le tue foto dal dettaglio di ogni esercizio. Testi scritti per ${esc(settings.studio)}.</p></div>`;
+    <div class="panel"><h3>Fonti</h3><p class="note" style="margin:0">Foto: <b>free-exercise-db</b> (github.com/yuhonas/free-exercise-db), licenza Unlicense, pubblico dominio. Immagini con licenza libera (CC BY, CC BY-SA, CC0, pubblico dominio) da Wikimedia Commons e da articoli scientifici open access: autore e licenza sono indicati sotto ogni immagine, elenco completo in CREDITI-IMMAGINI.md. Illustrazioni: disegni originali FISIOEXERCISE (posizione iniziale e finale), creati per questa app. Gli esercizi senza immagini mostrano un segnaposto: puoi caricare le tue foto dal dettaglio di ogni esercizio. Testi scritti per ${esc(settings.studio)}.</p></div>`;
 }
 
 /* ---------- stampa ---------- */
@@ -608,7 +626,7 @@ function buildPrint() {
       <h2><span class="n">${i + 1}</span>${l ? `<span class="pr-ss-tag">${l.tag}</span>` : ""}<span>${esc(e.nome)}</span><small>${esc(e.alias || "")}</small></h2>
       ${obiettiviEsercizio(e, x).length ? `<div class="ob-row">${badgeOb(e, x)}</div>` : ""}
       <div class="pr-body">
-        <div class="pr-imgs ${im && im.length > 1 ? "" : "one"}">${im ? im.map((src) => `<img src="${esc(src)}" alt="">`).join("") : placeholder(e)}</div>
+        <div class="pr-imgs ${im && im.length > 1 ? "" : "one"}">${im ? im.map((src) => `<img src="${esc(src)}" alt="">`).join("") : placeholder(e)}${creditoImg(e) ? `<div class="pr-cred">${esc(creditoImg(e))}</div>` : ""}</div>
         <div>
           ${settings.stampaDescr ? `<p>${esc(e.descrizione)}</p>` : ""}
           ${e.cue && e.cue.length ? `<h4>Come eseguirlo</h4><ul>${e.cue.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
@@ -828,7 +846,7 @@ if ("serviceWorker" in navigator && !inFrame && location.protocol.startsWith("ht
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") r.update().catch(() => {}); });
       return navigator.serviceWorker.ready;
     }).then((reg) => {
-      const urls = []; window.ESERCIZI.forEach((e) => { if (e.img) urls.push("img/" + e.img + "/0.jpg", "img/" + e.img + "/1.jpg"); else { const ill = illustrazioni(e); if (ill) urls.push(...ill); } });
+      const urls = []; window.ESERCIZI.forEach((e) => { if (e.img) urls.push("img/" + e.img + "/0.jpg", "img/" + e.img + "/1.jpg"); else if (libera(e)) urls.push(...libera(e).f); else { const ill = illustrazioni(e); if (ill) urls.push(...ill); } });
       if (reg.active) reg.active.postMessage({ tipo: "precache", urls });
     }).catch(() => {});
   });
