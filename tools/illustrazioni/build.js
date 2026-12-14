@@ -42,13 +42,11 @@ function autoFit(lays, allProps) {
   return [Math.round(x0), Math.round(y0), Math.round(w), Math.round(h)];
 }
 
-function render(def) {
-  if (def.custom) return def.custom(M, mani); // illustrazioni ravvicinate (mano, piede)
+// posizioni 2D di tutti i fotogrammi (ancoraggi e arti "stay" risolti); usato anche da tools/avatar
+function layouts(def) {
   const fr = def.frames;
   const lay0 = M.layout(fr[0].pose);
-  const out = [];
   const lays = [lay0];
-  const allProps = [];
   for (let i = 1; i < fr.length; i++) {
     const p = fr[i].pose;
     const an = p.anchor || def.anchor;
@@ -68,6 +66,15 @@ function render(def) {
     }
     lays.push(l);
   }
+  return lays;
+}
+
+function render(def) {
+  if (def.custom) return def.custom(M, mani); // illustrazioni ravvicinate (mano, piede)
+  const fr = def.frames;
+  const lays = layouts(def);
+  const out = [];
+  const allProps = [];
   fr.forEach((f, i) => {
     const lay = lays[i];
     const props = (typeof f.props === "function" ? f.props(lay.J) : f.props || []).slice();
@@ -124,4 +131,4 @@ if (require.main === module) {
   }
   console.log("illustrazioni generate:", ids.length);
 }
-module.exports = { render, DEFS };
+module.exports = { render, layouts, DEFS };

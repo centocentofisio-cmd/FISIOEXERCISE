@@ -124,6 +124,9 @@ let cerca = "";
 let tab = "esercizi";
 const FOTO = {}; // id -> [dataURL, dataURL]
 let LOGO = null;
+// Avatar 3D modificati da te (avatar.js + avatar-editor.js): id esercizio → { vista, fasi, att, frecce }. Piccoli: stanno in localStorage.
+let AVATAR_MIEI = store.get("avatar", {});
+const AVATAR_CACHE = {};
 let installEvt = null;
 
 /* ---------- professionisti (più nomi sullo stesso dispositivo) ---------- */
@@ -182,13 +185,37 @@ function tutti() {
 }
 const byId = (id) => tutti().find((e) => e.id === id);
 
+/* Priorità delle immagini: foto caricate da te > avatar modificato da te > foto free-exercise-db > immagini libere > disegno generato */
 function immagini(e) {
   const f = FOTO[e.id];
   if (f && (f[0] || f[1])) return f.filter(Boolean);
+  const av = avatarImg(e);
+  if (av) return av;
   if (e.img) return ["img/" + e.img + "/0.jpg", "img/" + e.img + "/1.jpg"];
   const lib = libera(e);
   if (lib) return lib.f.slice();
   return illustrazioni(e);
+}
+function avatarImg(e) {
+  const av = AVATAR_MIEI[e.id];
+  if (!av || !window.AVATAR) return null;
+  if (!AVATAR_CACHE[e.id]) { try { AVATAR_CACHE[e.id] = window.AVATAR.svgTutte(av, e.nome).map(window.AVATAR.dataUri); } catch (x) { return null; } }
+  return AVATAR_CACHE[e.id];
+}
+// avatar di partenza: posa ricavata dal disegno originale (avatar-pose.js) oppure figura in piedi
+function avatarPredefinito(e) {
+  const p = window.AVATAR_POSE && window.AVATAR_POSE[e.id];
+  return p ? JSON.parse(JSON.stringify(p)) : { vista: { az: 90, el: 0 }, fasi: [window.AVATAR.POSE.inPiedi()] };
+}
+function apriAvatar(id) {
+  const e = byId(id); if (!e || !window.AvatarEditor) { toast("Editor dell'avatar non disponibile"); return; }
+  closeDlg();
+  window.AvatarEditor.apri({
+    nome: e.nome, iniziale: AVATAR_MIEI[id] || null, haDisegno: !!(window.AVATAR_POSE && window.AVATAR_POSE[id]),
+    predefinito: () => avatarPredefinito(e),
+    onSalva: (av) => { AVATAR_MIEI[id] = av; delete AVATAR_CACHE[id]; store.set("avatar", AVATAR_MIEI); render(); dettaglio(id); toast("Avatar salvato: lo vedi in scheda e nel PDF"); },
+    onElimina: () => { delete AVATAR_MIEI[id]; delete AVATAR_CACHE[id]; store.set("avatar", AVATAR_MIEI); render(); dettaglio(id); toast("Avatar eliminato"); },
+  });
 }
 // Immagini con licenza libera (Wikimedia Commons, articoli open access, ecc.): elenco e crediti in immagini-libere.js
 function libera(e) {
@@ -198,7 +225,7 @@ function libera(e) {
 // riga di attribuzione richiesta dalle licenze CC BY / CC BY-SA (solo se l'immagine mostrata viene da immagini-libere.js)
 function creditoImg(e) {
   const f = FOTO[e.id];
-  if ((f && (f[0] || f[1])) || e.img) return "";
+  if ((f && (f[0] || f[1])) || AVATAR_MIEI[e.id] || e.img) return "";
   const l = libera(e);
   if (!l || !l.c) return "";
   return `Immagine: ${l.c.autore}, ${l.c.licenza}${l.c.mod ? " (" + l.c.mod + ")" : ""}, via ${l.c.fonte}`;
@@ -327,6 +354,7 @@ function dettaglio(id) {
       <label class="btn sm">Carica foto iniziale<input type="file" accept="image/*" hidden data-foto="${e.id}" data-slot="0"></label>
       <label class="btn sm">Carica foto finale<input type="file" accept="image/*" hidden data-foto="${e.id}" data-slot="1"></label>
       ${FOTO[e.id] ? `<button class="btn sm danger" data-act="rimuovi-foto" data-id="${e.id}">Rimuovi mie foto</button>` : ""}
+      <button class="btn sm" data-act="avatar" data-id="${e.id}">${AVATAR_MIEI[e.id] ? "Modifica avatar" : "Crea avatar"}</button>
       <button class="btn sm" data-act="modifica" data-id="${e.id}">Modifica testi e filtri</button>
       <button class="btn sm primary" data-act="aggiungi" data-id="${e.id}">+ Aggiungi alla scheda</button>
     </div></div>`);
@@ -701,7 +729,7 @@ function comprimi(file, max = 900) {
 /* ---------- backup ---------- */
 async function esporta() {
   const foto = {}; Object.keys(FOTO).forEach((k) => (foto[k] = FOTO[k]));
-  const data = { app: "ncf-schede", versione: 1, esportato: new Date().toISOString(), custom, settings, schede, bozza: scheda, foto, logo: LOGO, professionisti };
+  const data = { app: "ncf-schede", versione: 1, esportato: new Date().toISOString(), custom, settings, schede, bozza: scheda, foto, logo: LOGO, professionisti, avatar: AVATAR_MIEI };
   const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `backup-schede-${oggi()}.json`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -719,6 +747,7 @@ async function importa(file) {
     }
     for (const k of Object.keys(d.foto || {})) { FOTO[k] = d.foto[k]; await idb.set("foto:" + k, d.foto[k]); }
     if (d.logo) { LOGO = d.logo; await idb.set("logo", d.logo); }
+    if (d.avatar && typeof d.avatar === "object") { Object.assign(AVATAR_MIEI, d.avatar); Object.keys(d.avatar).forEach((k) => delete AVATAR_CACHE[k]); store.set("avatar", AVATAR_MIEI); }
     render(); toast("Backup importato");
   } catch (e) { toast("Il file non è un backup valido di questa app"); }
 }
@@ -739,6 +768,7 @@ document.addEventListener("click", async (ev) => {
     case "azzera": filtri = {}; cerca = ""; store.set("filtri", filtri); render(); break;
     case "nuovo-es": editor(null); break;
     case "modifica": editor(id); break;
+    case "avatar": apriAvatar(id); break;
     case "ripristina": delete custom.mod[id]; store.set("custom", custom); closeDlg(); render(); toast("Testo originale ripristinato"); break;
     case "elimina-es":
       if (t.dataset.conferma !== "1") { t.dataset.conferma = "1"; t.textContent = "Conferma eliminazione"; return; }
