@@ -151,11 +151,11 @@ module.exports = [
     { pose: { t: 180, la: { th: 88, sh: 2 }, lb: { th: 0, sh: -90, ft: -100 }, aa: { ua: 18, fa: 148 }, ab: { ua: 22, fa: 146 }, groundOn: ["kneeb"], hl: ["la", "lb"] }, props: SIDE_CABLE(false) },
     { pose: { t: 180, la: { th: 88, sh: 2 }, lb: { th: 0, sh: -90, ft: -100 }, aa: { ua: 88, fa: 90 }, ab: { ua: 84, fa: 88 }, groundOn: ["kneeb"], hl: ["la", "lb"] }, props: SIDE_CABLE(true) }] },
 
-  { id: "anca-rock-back-adduttori", noFloor: true, frames: [
-    { pose: { view: "front", t: 90, root: [130, 92], h: 0, la: { K: [-4, -3], A: [-46, -6], ft: 180 }, lb: { th: 0, sh: 0, ft: 90 }, aa: { E: [8, -4], Wr: [18, -5] }, ab: { E: [8, 4], Wr: [18, 5] }, hl: ["lb"] },
-      props: [{ type: "mat", x0: 30, y0: 40, x1: 270, y1: 182, layer: "back" }, { type: "text", x: 150, y: 196, text: "vista dall'alto", size: 10 }] },
-    { pose: { view: "front", t: 90, root: [104, 92], h: 0, la: { K: [-4, -3], A: [-24, -6], ft: 180 }, lb: { ik: [22, 80], ft: 90 }, aa: { E: [20, -4], Wr: [44, -5] }, ab: { E: [20, 4], Wr: [44, 5] }, hl: ["lb"] },
-      props: [{ type: "mat", x0: 30, y0: 40, x1: 270, y1: 182, layer: "back" }, { type: "arrow", from: [150, 70], to: [118, 70] }, { type: "text", x: 150, y: 196, text: "vista dall'alto", size: 10 }] }] },
+  { id: "anca-rock-back-adduttori", anchor: "kneeb", move: [{ j: "pelvis", bend: 10 }], frames: [
+    { pose: o(QUAD, { lb: { th: 0, sh: -90, ft: -95 }, la: { th: 12, sh: 12, thL: 0.55, shL: 0.55, ft: 100 }, groundOn: ["kneeb"], hl: ["la"] }),
+      props: [{ type: "text", x: 150, y: 24, text: "quadrupedia, gamba vicina tesa di lato (verso di te)", size: 9 }] },
+    { pose: o(QUAD, { t: 100, lb: { th: 55, sh: -90, ft: -95 }, la: { th: 40, sh: 40, thL: 0.55, shL: 0.55, ft: 120 }, aa: { stay: true }, ab: { stay: true }, groundOn: ["kneeb"], hl: ["la"] }),
+      props: [{ type: "text", x: 150, y: 24, text: "bacino indietro verso il tallone, schiena neutra", size: 9 }] }] },
 
   { id: "anca-squat-profondo-assistito", anchor: "anklea", frames: [
     { pose: { t: 178, la: {}, lb: {}, aa: { ik: [42, 4] }, ab: { ik: [42, 6] } }, props: (J) => [{ type: "post", x: J.wrista[0] + 3, y: 20 }] },

@@ -104,8 +104,10 @@ module.exports = [
     { pose: o(QUAD, { t: 92, h: -45, aa: { ua: 180, fa: 180 }, ab: { ua: 2, fa: 2, hd: 90 }, hl: ["aa"] }), props: [{ type: "arc", at: "shoulder", r: 30, a0: 100, a1: -80 }] }] },
 
   { id: "tor-open-book", noFloor: true, frames: [
-    { pose: { t: 180, root: [140, 110], la: { th: 90, sh: 0 }, lb: { th: 92, sh: 2 }, aa: { ua: 90, fa: 90 }, ab: { ua: 92, fa: 92 } }, props: [{ type: "mat", x0: 50, y0: 18, x1: 250, y1: 182, layer: "back" }, { type: "roller", at: ["kneea", 0, 0], r: 6 }, { type: "text", x: 150, y: 196, text: "vista dall'alto", size: 10 }] },
-    { pose: { t: 180, root: [140, 110], la: { th: 90, sh: 0 }, lb: { th: 92, sh: 2 }, aa: { ua: -88, fa: -88 }, ab: { ua: 92, fa: 92 }, hl: ["aa"] }, props: [{ type: "mat", x0: 50, y0: 18, x1: 250, y1: 182, layer: "back" }, { type: "roller", at: ["kneea", 0, 0], r: 6 }, { type: "arc", at: "shoulder", r: 46, a0: 0, a1: -180 }, { type: "text", x: 150, y: 196, text: "vista dall'alto", size: 10 }] }] },
+    { pose: { t: 270, root: [170, 100], h: 0, la: { th: 180, sh: 270 }, lb: { th: 176, sh: 268 }, aa: { ua: 180, fa: 180 }, ab: { ua: 176, fa: 176 }, hl: ["aa"] },
+      props: [{ type: "mat", x0: 30, y0: 30, x1: 270, y1: 170, layer: "back" }, { type: "text", x: 150, y: 190, text: "vista dall'alto: sul fianco, anche e ginocchia a 90°", size: 10 }] },
+    { pose: { t: 270, root: [170, 100], h: 0, la: { th: 180, sh: 270 }, lb: { th: 176, sh: 268 }, aa: { ua: 0, fa: 0 }, ab: { ua: 176, fa: 176 }, hl: ["aa", "trunk"] },
+      props: [{ type: "mat", x0: 30, y0: 30, x1: 270, y1: 170, layer: "back" }, { type: "arc", at: "shoulder", r: 30, a0: 190, a1: 350 }, { type: "text", x: 150, y: 190, text: "il braccio apre il 'libro', ginocchia ferme", size: 10 }] }] },
 
   { id: "tor-rotazione-mezzo-ginocchio", anchor: "pelvis", frames: [
     { pose: { view: "front", t: 180, la: { K: [-4, 43], A: [-4, 46], ft: 0, ftL: 0.3 }, lb: { K: [8, 6], A: [10, 46] }, aa: { E: [8, 12], Wr: [16, 18] }, ab: { E: [-8, 12], Wr: [-16, 18] }, groundOn: ["kneea"] }, props: [{ type: "post", x: 24, y: 40 }, { type: "band", from: ["shoulder", -100, 16], to: ["shoulder", 0, 16] }] },
@@ -175,8 +177,8 @@ module.exports = [
     { pose: o(SIT, { tc: 20, t: 172, n: -10, h: -26, la: { th: 92, sh: 80 }, lb: { th: 90, sh: 0 }, hl: ["la"] }), props: [{ type: "bench", x: "pelvis", dx: -40, w: 60, top: "pelvis", dy: 11 }] }] },
 
   { id: "lomb-slider-femorale", noFloor: true, frames: [
-    { pose: { t: 180, root: [150, 104], h: -26, la: { th: -24, sh: -120 }, lb: { th: 138, sh: 46 }, aa: { ik: [44, 36] }, ab: { ik: [40, 34] }, hl: ["la"] }, props: [{ type: "mat", x0: 60, y0: 18, x1: 240, y1: 182, layer: "back" }, { type: "text", x: 150, y: 196, text: "vista dall'alto, sul fianco", size: 10 }] },
-    { pose: { t: 180, root: [150, 104], h: 26, la: { th: 8, sh: -80 }, lb: { th: 138, sh: 46 }, aa: { ik: [44, 36] }, ab: { ik: [40, 34] }, hl: ["la"] }, props: [{ type: "mat", x0: 60, y0: 18, x1: 240, y1: 182, layer: "back" }, { type: "text", x: 150, y: 196, text: "vista dall'alto, sul fianco", size: 10 }] }] },
+    { pose: { t: 270, root: [160, 104], h: -26, la: { th: 66, sh: -30 }, lb: { th: 160, sh: 80 }, aa: { ik: [36, -44] }, ab: { ik: [34, -40] }, hl: ["la"] }, props: [{ type: "mat", x0: 30, y0: 24, x1: 270, y1: 170, layer: "back" }, { type: "text", x: 150, y: 190, text: "vista dall'alto, sul fianco: capo esteso, ginocchio piegato", size: 10 }] },
+    { pose: { t: 270, root: [160, 104], h: 26, la: { th: 84, sh: 84 }, lb: { th: 160, sh: 80 }, aa: { ik: [36, -44] }, ab: { ik: [34, -40] }, hl: ["la"] }, props: [{ type: "mat", x0: 30, y0: 24, x1: 270, y1: 170, layer: "back" }, { type: "text", x: 150, y: 190, text: "capo flesso mentre il ginocchio si estende (e viceversa)", size: 10 }] }] },
 
   hinge("lomb-hinge-bastone"),
 

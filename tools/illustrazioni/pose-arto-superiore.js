@@ -39,8 +39,8 @@ module.exports = [
     { pose: { view: "front", t: 270, root: [130, 96], la: { th: 90, sh: 90, ft: 0 }, lb: { th: 90, sh: 90, ft: 180 }, aa: { E: [28, 2], Wr: [28, 28] }, ab: { E: [24, 18], Wr: [30, 34] }, hl: ["aa"] }, props: (J) => [{ type: "mat", x0: 20, y0: 40, x1: 280, y1: 160, layer: "back" }, { type: "dowel", from: J.wristb, to: J.wrista }, { type: "arc", at: "elbowa", r: 22, a0: -60, a1: 60 }, T(150, 190, "vista dall'alto")] }] },
 
   { id: "sp-sleeper", noFloor: true, frames: [
-    { pose: { t: 180, root: [130, 110], la: { th: 100, sh: 10 }, lb: { th: 110, sh: 20 }, aa: { ua: 90, fa: 90, faL: 0.2 }, ab: { ik: [40, -2] }, hl: ["aa"] }, props: [{ type: "mat", x0: 50, y0: 20, x1: 250, y1: 182, layer: "back" }, T(150, 196, "vista dall'alto, sul fianco da trattare")] },
-    { pose: { t: 180, root: [130, 110], la: { th: 100, sh: 10 }, lb: { th: 110, sh: 20 }, aa: { ua: 90, fa: 6 }, ab: { ik: [34, 18] }, hl: ["aa"] }, props: [{ type: "mat", x0: 50, y0: 20, x1: 250, y1: 182, layer: "back" }, { type: "arrow", from: ["wrista", 12, -14], to: ["wrista", 10, 0] }, T(150, 196, "vista dall'alto, sul fianco da trattare")] }] },
+    { pose: { t: 270, root: [160, 104], la: { th: 200, sh: 110 }, lb: { th: 210, sh: 120 }, aa: { ua: 180, fa: 180, faL: 0.2 }, ab: { ik: [-2, -40] }, hl: ["aa"] }, props: [{ type: "mat", x0: 30, y0: 24, x1: 270, y1: 170, layer: "back" }, T(150, 190, "vista dall'alto: sdraiato sul fianco da trattare, gomito a 90°")] },
+    { pose: { t: 270, root: [160, 104], la: { th: 200, sh: 110 }, lb: { th: 210, sh: 120 }, aa: { ua: 180, fa: 96 }, ab: { ik: [18, -34] }, hl: ["aa"] }, props: [{ type: "mat", x0: 30, y0: 24, x1: 270, y1: 170, layer: "back" }, { type: "arrow", from: ["wrista", -14, -12], to: ["wrista", 0, -4] }, T(150, 190, "l'altra mano porta l'avambraccio verso il lettino")] }] },
 
   { id: "sp-stretch-pettorale", anchor: "elbowa", frames: [
     { pose: { t: 180, la: {}, lb: { ik: [16, 82] }, aa: { E: [-4, 2], Wr: [-6, -24] }, ab: { ua: 4, fa: 4 } }, props: (J) => [{ type: "post", x: J.wrista[0] - 6, y: 10 }] },
@@ -65,9 +65,9 @@ module.exports = [
     { pose: o(PRONE, { aa: { ua: 0, fa: 0 }, ab: { ua: 4, fa: 4 }, groundOn: ["pelvis"], lift: 62 }), props: (J) => [benchUnder(J), { type: "towel", at: ["head", 4, 11], w: 14 }] },
     { pose: o(PRONE, { aa: { ua: 112, fa: 112 }, ab: { ua: 110, fa: 110 }, hl: ["aa", "ab"] }), props: (J) => [benchUnder(J), { type: "towel", at: ["head", 4, 11], w: 14 }] }] },
 
-  { id: "sp-flessione-decubito", noFloor: true, move: [{ j: "wrista", bend: 20 }], frames: [
-    { pose: { t: 180, root: [140, 104], la: { th: 20, sh: 0 }, lb: { th: 40, sh: 10 }, aa: { ua: 0, fa: 0 }, ab: { ua: 70, fa: 70 } }, props: [{ type: "mat", x0: 50, y0: 10, x1: 250, y1: 182, layer: "back" }, T(150, 196, "vista dall'alto, sul fianco sano")] },
-    { pose: { t: 180, root: [140, 104], la: { th: 20, sh: 0 }, lb: { th: 40, sh: 10 }, aa: { ua: 140, fa: 140 }, ab: { ua: 70, fa: 70 }, hl: ["aa"] }, props: [{ type: "mat", x0: 50, y0: 10, x1: 250, y1: 182, layer: "back" }, T(150, 196, "vista dall'alto, sul fianco sano")] }] },
+  { id: "sp-flessione-decubito", noFloor: true, move: [{ j: "wrista", bend: -20 }], frames: [
+    { pose: { t: 270, root: [170, 104], la: { th: 110, sh: 90 }, lb: { th: 130, sh: 100 }, aa: { ua: 90, fa: 90 }, ab: { ua: 160, fa: 160 } }, props: [{ type: "mat", x0: 20, y0: 24, x1: 280, y1: 170, layer: "back" }, T(150, 190, "vista dall'alto: sdraiato sul fianco sano")] },
+    { pose: { t: 270, root: [170, 104], la: { th: 110, sh: 90 }, lb: { th: 130, sh: 100 }, aa: { ua: 230, fa: 230 }, ab: { ua: 160, fa: 160 }, hl: ["aa"] }, props: [{ type: "mat", x0: 20, y0: 24, x1: 280, y1: 170, layer: "back" }, T(150, 190, "il braccio sale in avanti fino sopra la testa")] }] },
 
   { id: "sp-estensione-prona", anchor: "pelvis", move: [{ j: "wrista", bend: 10 }], frames: [
     { pose: o(PRONE, { aa: { ua: 0, fa: 0 }, ab: { ua: 3, fa: 3 }, groundOn: ["pelvis"], lift: 62 }), props: (J) => [benchUnder(J), { type: "towel", at: ["head", 4, 11], w: 14 }] },
