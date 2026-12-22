@@ -45,7 +45,7 @@ window.ESERCIZI = (window.ESERCIZI || []).concat([
   cue: ["Sali sempre alla stessa altezza, è l'ampiezza che conta", "Tallone dritto, peso verso l'alluce", "Ritmo costante: su in 1 secondo, giù in 1 secondo", "Mano sul muro solo per l'equilibrio, non per spingere"],
   errori: ["Perdita progressiva di altezza nelle ultime ripetizioni (va contata come fine del test)", "Flessione del ginocchio per aiutarsi", "Spinta con le mani sul muro", "Inversione del retropiede in alto"],
   progressioni: ["Manubrio o kettlebell nella mano omolaterale", "Avampiede su gradino", "pc-eccentrico-gastrocnemio", "pc-pogo-mono"],
-  regressioni: ["pc-calf-raise", "Su 2, giù su 1 (eccentrico monopodalico assistito)"],
+  regressioni: ["bst-calf-raise", "pc-calf-raise", "Su 2, giù su 1 (eccentrico monopodalico assistito)"],
   rif: ["Lunsford BR, Perry J. The standing heel-rise test for ankle plantar flexion: criterion for normal. Phys Ther 1995;75:694-698", "Hébert-Losier K et al. Raising the standards of the calf-raise test: a systematic review. J Sci Med Sport 2009;12:594-602"]
 },
 {

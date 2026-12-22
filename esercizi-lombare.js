@@ -560,7 +560,7 @@ const L = [
   descrizione: "Kettlebell a terra tra i piedi (all'altezza dei malleoli), piedi alla larghezza delle anche. Si esegue un hinge con ginocchia moderatamente flesse, si afferra la maniglia con schiena lunga e ci si alza spingendo il pavimento fino all'estensione completa di anche e ginocchia. Primo stacco caricato: il carico è centrato e vicino al baricentro. L'allenamento di forza della catena posteriore nella lombalgia cronica ha prodotto riduzioni del dolore e della disabilità almeno pari all'esercizio generale (Tataryn 2021).",
   cue: ["Il kettlebell parte tra i talloni, non davanti ai piedi", "Spingi il pavimento via e porta le anche avanti", "Braccia come corde: tirano solo le gambe", "Torna giù con lo stesso hinge, sedere indietro"],
   errori: ["Partenza con la schiena flessa e le anche troppo alte", "Peso troppo avanti rispetto ai piedi", "Iperestensione in chiusura"],
-  progressioni: ["Kettlebell più pesante o due kettlebell", "stacco-convenzionale", "lomb-rack-pull", "rdl"],
+  progressioni: ["Kettlebell più pesante o due kettlebell", "bst-stacco-kb", "stacco-convenzionale", "lomb-rack-pull", "rdl"],
   regressioni: ["lomb-hinge-bastone", "Kettlebell su rialzo (step) per ridurre l'ampiezza"],
   rif: ["Tataryn N et al. Posterior-chain resistance training compared to general exercise and walking programmes for the treatment of chronic low back pain in the general population: a systematic review and meta-analysis. Sports Med Open 2021;7:17"]
 },

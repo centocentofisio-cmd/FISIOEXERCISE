@@ -5,6 +5,7 @@
   squat, stacco rumeno (RDL), stacco da terra (deadlift), split squat, squat bulgaro,
   stacco rumeno monopodalico (SL-RDL), panca, military press.
   Ogni altro esercizio è Accessorio.
+  Anche le varianti in B-stance (squat, stacco, hip thrust, ecc.) sono Accessori, come le altre varianti fuori elenco.
   Per spostare un esercizio basta aggiungere o togliere il suo id qui,
   oppure cambiare "Compound / accessorio" da Modifica testi e filtri.
 */
