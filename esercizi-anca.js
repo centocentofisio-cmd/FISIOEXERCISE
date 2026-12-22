@@ -269,7 +269,7 @@
 {
   id: "anca-rdl-bstance",
   nome: "Stacco rumeno in B-stance (kickstand)",
-  alias: "B-stance / kickstand Romanian deadlift",
+  alias: "B-stance / kickstand / staggered stance Romanian deadlift (B-stance RDL)",
   muscoli: "Grande gluteo e ischiocrurali dell'arto anteriore, gluteo medio",
   primario: "Anca", secondari: ["Ischiocrurali", "Lombare"],
   pattern: ["Hinge"], catena: "Chiusa", carico: "In carico", lateralita: "Split stance",
@@ -280,8 +280,8 @@
   descrizione: "Un piede avanti che porta circa l'80% del carico, l'altro arretrato con il tallone sollevato a livello del mezzo piede anteriore come appoggio di equilibrio. Si esegue uno stacco rumeno sulla gamba anteriore. Ponte tra RDL bilaterale e monopodalico: carica un arto alla volta con meno richiesta di equilibrio e quindi con carichi più alti.",
   cue: ["Il piede dietro è solo un cavalletto", "Anche indietro, schiena lunga", "Scendi finché il bacino non inizia a ruotare", "Spingi il pavimento con il tallone anteriore"],
   errori: ["Spostare il carico sulla gamba posteriore", "Rotazione del bacino verso il lato arretrato", "Flessione lombare in basso"],
-  progressioni: ["rdl-mono", "Carico maggiore"],
-  regressioni: ["rdl", "anca-hinge-bastone"],
+  progressioni: ["rdl-mono", "bst-good-morning", "Carico maggiore"],
+  regressioni: ["bst-stacco-kb", "rdl", "anca-hinge-bastone"],
   metriche: ["Carico per 6-8 ripetizioni a RPE 7-8 (RIR 2-3) come indice di progressione, confrontabile tra lati (Zourdos 2016)"],
   rif: ["Bourne MN et al. Impact of exercise selection on hamstring muscle activation. Br J Sports Med 2017", "Zourdos MC et al. Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. J Strength Cond Res 2016"]
 },
@@ -319,7 +319,7 @@
   cue: ["Spingi il rialzo verso il basso col tallone", "Il bacino sale dritto, non ruota", "Tocca appena il pavimento e risali", "Braccia incrociate sul petto"],
   errori: ["Flessione eccessiva del ginocchio", "Rotazione del bacino", "Spinta con le braccia"],
   progressioni: ["Rialzo instabile o più alto", "Mantenimento isometrico in alto", "nordic"],
-  regressioni: ["ponte-gluteo-mono", "Versione bipodalica"],
+  regressioni: ["bst-ponte-ischio", "ponte-gluteo-mono", "Versione bipodalica"],
   metriche: ["Single Leg Hamstring Bridge test: n° di ripetizioni fino a cedimento tecnico; nel calcio australiano i giocatori che si sono poi infortunati avevano in pre-stagione circa 20 ripetizioni contro circa 26 dei non infortunati (solo arto destro), mentre l'asimmetria tra arti non era associata alla lesione (Freckleton 2014). Non esiste un cut-off validato: < 20 è indicato solo come punteggio scarso"],
   rif: ["Freckleton G et al. The predictive validity of a single leg bridge test for hamstring injuries in Australian Rules Football Players. Br J Sports Med 2014"]
 },

@@ -17,10 +17,10 @@
 window.FONDAMENTALI = [
   // Squat
   "back-squat", "gin-front-squat", "squat-smith", "goblet-squat", "box-squat", "anca-squat-sumo",
-  "anca-landmine-squat", "gin-landmine-squat", "gin-cyclist-squat", "gin-pistol",
+  "anca-landmine-squat", "gin-landmine-squat", "bst-squat", "gin-cyclist-squat", "gin-pistol",
   // Hinge (stacco e hip thrust)
-  "stacco-convenzionale", "stacco-sumo", "lomb-stacco-kb", "lomb-rack-pull", "rdl", "rdl-mono", "anca-rdl-bstance",
-  "hip-thrust", "hip-thrust-mono", "anca-glute-bridge-bilanciere",
+  "stacco-convenzionale", "stacco-sumo", "lomb-stacco-kb", "lomb-rack-pull", "rdl", "rdl-mono", "anca-rdl-bstance", "bst-stacco-kb",
+  "hip-thrust", "hip-thrust-mono", "bst-hip-thrust", "anca-glute-bridge-bilanciere",
   // Affondo / split / step-up
   "split-squat", "bulgaro", "affondo-indietro", "affondo-laterale", "anca-affondo-avanti", "gin-affondo-avanti",
   "gin-affondo-camminato", "landmine-affondo", "step-up",

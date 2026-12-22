@@ -47,7 +47,7 @@ window.ESERCIZI = [
   cue: ["Spingi col tallone della gamba d'appoggio", "Bacino come un vassoio: non deve inclinarsi né ruotare", "Sali e scendi lentamente", "Tieni il ginocchio d'appoggio sopra il piede"],
   errori: ["Caduta del bacino dal lato dell'arto sollevato", "Rotazione del bacino", "Compenso lombare in iperestensione"],
   progressioni: ["anca-ponte-ischio-mono", "hip-thrust-mono", "Piede d'appoggio su step o fitball"],
-  regressioni: ["ponte-gluteo", "Ponte con marcia alternata (sollevare un piede per pochi secondi)"],
+  regressioni: ["bst-ponte-gluteo", "ponte-gluteo", "Ponte con marcia alternata (sollevare un piede per pochi secondi)"],
   metriche: ["Single Leg Bridge: ripetizioni fino a cedimento tecnico e simmetria tra lati"],
   rif: ["Reiman MP et al. A literature review of studies evaluating gluteus maximus and gluteus medius activation during rehabilitation exercises. Physiother Theory Pract 2012", "Freckleton G et al. The predictive validity of a single leg bridge test for hamstring injuries in Australian Rules Football Players. Br J Sports Med 2014"]
 },
@@ -85,7 +85,7 @@ window.ESERCIZI = [
   cue: ["Spingi col tallone, bacino livellato", "Chiudi le coste, muovi solo le anche", "Pausa di un secondo in alto", "Ginocchio d'appoggio in linea col secondo dito del piede"],
   errori: ["Rotazione del bacino verso il lato libero", "Iperestensione lombare", "Velocità eccessiva in discesa"],
   progressioni: ["Manubrio o kettlebell sull'anca", "Tempo eccentrico 3-4 s"],
-  regressioni: ["hip-thrust", "ponte-gluteo-mono"],
+  regressioni: ["bst-hip-thrust", "hip-thrust", "ponte-gluteo-mono"],
   metriche: ["Ripetizioni o carico per lato, simmetria ≥ 90%"],
   rif: ["Neto WK et al. Gluteus maximus activation during common strength and hypertrophy exercises: a systematic review. J Sports Sci Med 2020"]
 },
@@ -294,7 +294,7 @@ window.ESERCIZI = [
   cue: ["Il tallone dietro va verso il muro, la testa verso il muro opposto", "Bacino parallelo al pavimento: la punta del piede dietro guarda in basso", "Ginocchio d'appoggio morbido", "Risali stringendo il gluteo dell'arto d'appoggio"],
   errori: ["Apertura del bacino (rotazione esterna dell'arto libero)", "Flessione lombare", "Ginocchio d'appoggio che va in valgo"],
   progressioni: ["Carico maggiore (kettlebell o manubri)", "Landmine monopodalico", "Su superficie instabile in fase di ritorno allo sport"],
-  regressioni: ["Con appoggio della mano a un supporto", "Kickstand RDL (piede posteriore in punta)", "rdl"],
+  regressioni: ["Con appoggio della mano a un supporto", "anca-rdl-bstance", "rdl"],
   metriche: ["Carico per lato a RPE prefissato e simmetria ≥ 90%"],
   rif: ["Distefano LJ et al. Gluteal muscle activation during common therapeutic exercises. J Orthop Sports Phys Ther 2009"]
 },
