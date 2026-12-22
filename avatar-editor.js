@@ -32,6 +32,7 @@ const CSS = `
 .av-chk{display:flex;gap:6px;align-items:center;font-size:13.5px}
 .av-att{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:6px}
 .av-att .av-row input[type=number]{width:72px}
+.av-att select{width:auto;flex:1 1 170px;padding:5px 8px;min-width:0}
 .av-note{font-size:12px;color:var(--muted);margin:0}
 @media (max-width:820px){.av-wrap{display:flex;flex-direction:column;overflow:auto;padding:10px 12px;gap:10px}.av-left{display:contents}.av-right{padding:0;overflow:visible}
   .av-prev{position:sticky;top:0;z-index:2;aspect-ratio:auto;height:min(36vh,62vw);flex:none;box-shadow:0 6px 14px rgba(0,0,0,.14)}#dlg-av .alias{display:none}#dlg-av .dlg-h{padding:12px 14px}#dlg-av .dlg-h h2{font-size:18px}}
@@ -55,7 +56,9 @@ const segno = (k) => { const m = String(k).match(/^(.*?)([DS])?$/); return { k: 
 const nomeSel = () => { const g = giunto(st.sel.k); return g.nome + (g.lat ? (st.sel.lato === "D" ? " destra" : " sinistra") : ""); };
 
 function apri(o) {
-  st = { o, av: AV.clone(AV.normalizza(o.iniziale || o.predefinito())), f: 0, sel: { k: "anca", lato: "D" }, gambeFerme: true, mod: false };
+  st = { o, av: AV.clone(AV.normalizza(o.iniziale || o.predefinito())), f: 0, sel: { k: "anca", lato: "D" }, gambeFerme: true, mod: false, selAtt: -1 };
+  // elastici/cavi nel vecchio formato (ancoraggio + un punto) → percorso di punti
+  st.av.att.forEach((a) => { if ((a.tipo === "elastico" || a.tipo === "cavo") && !a.punti) { a.punti = [{ c: a.da || [60, 60, 0] }, { j: a.a || "wriD" }]; delete a.da; delete a.a; } });
   const d = dlg();
   d.innerHTML = `<div class="dlg">
     <div class="dlg-h"><div><h2>Avatar · ${esc(o.nome)}</h2><div class="alias">Tocca un segmento per selezionarlo: trascina il segmento o i suoi anelli colorati (uno per asse) per muoverlo; trascina lo sfondo per ruotare la vista</div></div><button class="btn ghost sm x" data-av="chiudi" aria-label="Chiudi">✕</button></div>
@@ -83,11 +86,19 @@ function anteprima() {
   const key = keySel(), cam = AV.camera(st.av.vista);
   const rings = st.sel.k === "corpo" ? [] : AV.anelli(st.av, st.f, key, cam);
   st.rings = rings;
-  p.innerHTML = AV.svgFase(st.av, st.f, { sel: key, num: st.av.fasi.length > 1 ? st.f + 1 : 0, w: "100%", h: "100%", vb: st.vb || null, anelli: rings });
+  const man = maniglie(cam);
+  p.innerHTML = AV.svgFase(st.av, st.f, { sel: key, num: st.av.fasi.length > 1 ? st.f + 1 : 0, w: "100%", h: "100%", vb: st.vb || null, anelli: man.length ? [] : rings, maniglie: man });
   const v = st.av.vista;
   document.getElementById("av-az").value = norm180(v.az); document.getElementById("av-el").value = v.el;
   document.getElementById("av-az-v").textContent = Math.round(norm180(v.az)) + "°"; document.getElementById("av-el-v").textContent = Math.round(v.el) + "°";
   document.querySelectorAll("#av-viste [data-vista]").forEach((b) => { const q = AV.VISTE.find((x) => x.k === b.dataset.vista); b.classList.toggle("av-on", Math.abs(norm180(q.az - v.az)) < 1 && Math.abs(q.el - v.el) < 1); });
+}
+// maniglie dell'attrezzo selezionato con "Sposta sul disegno": centro di box e palla, punti fissi di elastici e cavi
+function maniglie(cam) {
+  const a = st.av.att[st.selAtt]; if (!a) return [];
+  if (a.c) return [{ id: st.selAtt + ":c", p: cam.d(a.s ? [a.c[0], a.c[1] + a.s[1], a.c[2]] : a.c) }];
+  if (a.punti) return a.punti.map((q, k) => (q.c ? { id: st.selAtt + ":" + k, p: cam.d(q.c) } : null)).filter(Boolean);
+  return [];
 }
 const norm180 = (a) => { a = ((a % 360) + 360) % 360; return a > 180 ? a - 360 : a; };
 function tutto() {
@@ -136,20 +147,29 @@ function controlli() {
       ${st.av.fasi.length > 1 ? `<label class="av-chk"><input type="checkbox" data-av-chk="fantasma" ${st.av.fantasma ? "checked" : ""}> Mostra la fase 1 in trasparenza nella fase 2</label>` : ""}</div></div>
     <div class="av-sec"><h4>Attrezzi</h4>${attrezziHTML()}</div>`;
 }
-const VOCI_PUNTO = [["wriD", "Polso dx"], ["wriS", "Polso sx"], ["ankleD", "Caviglia dx"], ["ankleS", "Caviglia sx"], ["kneeD", "Ginocchio dx"], ["kneeS", "Ginocchio sx"], ["chest", "Torace"], ["P", "Bacino"]];
 function num(i, j, lab, val, min, max) { return `<label class="av-chk" style="gap:4px">${lab}<input type="number" data-att="${i}" data-j="${j}" value="${r1(val)}" min="${min}" max="${max}" step="1"></label>`; }
+function selPunto(i, k, q) {
+  const voci = AV.PUNTI_CORPO.map((x) => [x[0], x[1]]);
+  if (q.j && !voci.some((v) => v[0] === q.j)) voci.push([q.j, q.j]);
+  return `<select data-att="${i}" data-pk="${k}"><option value="__fisso" ${q.c ? "selected" : ""}>Ancoraggio fisso (palo, spalliera…)</option>${voci.map(([v, n]) => `<option value="${v}" ${q.j === v ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
+}
 function attrezziHTML() {
   const l = st.av.att.map((a, i) => {
     const t = AV.ATTREZZI.find((x) => x.tipo === a.tipo) || { nome: a.tipo };
     let c = "";
-    if (a.c && a.s) c = num(i, "c0", "avanti", a.c[0], -300, 300) + num(i, "c2", "a dx", a.c[2], -300, 300) + num(i, "s1", "altezza", a.s[1], 1, 250) + num(i, "s0", "lunghezza", a.s[0], 2, 300) + num(i, "s2", "larghezza", a.s[2], 2, 300);
-    else if (a.tipo === "palla") c = num(i, "c0", "avanti", a.c[0], -300, 300) + num(i, "c1", "altezza centro", a.c[1], 0, 250) + num(i, "c2", "a dx", a.c[2], -300, 300) + num(i, "r", "raggio", a.r || 22, 5, 60);
-    else if (a.tipo === "manubrio" || a.tipo === "kettlebell") c = `<select data-att="${i}" data-j="mano"><option value="D" ${a.mano !== "S" ? "selected" : ""}>mano destra</option><option value="S" ${a.mano === "S" ? "selected" : ""}>mano sinistra</option></select>`;
-    else if (a.tipo === "elastico" || a.tipo === "cavo") { const da = a.da || [60, 60, 0]; c = `<select data-att="${i}" data-j="a">${VOCI_PUNTO.map(([k, n]) => `<option value="${k}" ${a.a === k ? "selected" : ""}>${n}</option>`).join("")}</select>` + num(i, "d0", "ancoraggio avanti", da[0], -300, 300) + num(i, "d1", "altezza", da[1], 0, 250) + num(i, "d2", "a dx", da[2], -300, 300); }
-    return `<div class="av-att"><div class="av-row"><b style="font-size:13.5px">${esc(t.nome)}</b><button class="btn sm ghost danger" data-av="del-att" data-i="${i}" aria-label="Rimuovi">✕</button></div>${c ? `<div class="av-row">${c}</div>` : ""}</div>`;
+    const spost = a.c || a.punti ? `<button class="btn sm ${st.selAtt === i ? "av-on" : ""}" data-av="sposta-att" data-i="${i}" title="Mostra le maniglie sul disegno">✥ Sposta sul disegno</button>` : "";
+    if (a.c && a.s) c = `<div class="av-row">${num(i, "c0", "avanti", a.c[0], -300, 300) + num(i, "c2", "a dx", a.c[2], -300, 300) + num(i, "c1", "da terra", a.c[1], 0, 250) + num(i, "rot", "rotazione°", a.rot || 0, -180, 180)}</div><div class="av-row">${num(i, "s1", "altezza", a.s[1], 1, 250) + num(i, "s0", "lunghezza", a.s[0], 2, 300) + num(i, "s2", "larghezza", a.s[2], 2, 300)}</div>`;
+    else if (a.tipo === "palla") c = `<div class="av-row">${num(i, "c0", "avanti", a.c[0], -300, 300) + num(i, "c1", "altezza centro", a.c[1], 0, 250) + num(i, "c2", "a dx", a.c[2], -300, 300) + num(i, "r", "raggio", a.r || 22, 5, 60)}</div>`;
+    else if (a.tipo === "manubrio" || a.tipo === "kettlebell") c = `<div class="av-row"><select data-att="${i}" data-j="mano"><option value="D" ${a.mano !== "S" ? "selected" : ""}>mano destra</option><option value="S" ${a.mano === "S" ? "selected" : ""}>mano sinistra</option></select>${a.tipo === "kettlebell" ? `<label class="av-chk"><input type="checkbox" data-att="${i}" data-j="su" ${a.su ? "checked" : ""}> bottom-up</label>` : ""}</div>`;
+    else if (a.tipo === "bilanciere" || a.tipo === "bastone") c = `<div class="av-row"><select data-att="${i}" data-j="pos"><option value="mani">tra le mani</option><option value="spalle" ${a.pos === "spalle" ? "selected" : ""}>sulle spalle, dietro (back squat)</option><option value="front" ${a.pos === "front" ? "selected" : ""}>davanti sulle spalle (front rack)</option></select></div>`;
+    else if (a.punti) {
+      c = `<p class="av-note">Percorso dal primo all'ultimo punto: ogni tratto passa davanti o dietro al corpo secondo i punti scelti (es. mano dx → dietro la schiena → mano sx).</p>` + a.punti.map((q, k) => `<div class="av-row"><b style="font-size:12px;min-width:16px">${k + 1}.</b>${selPunto(i, k, q)}${q.c ? num(i, "p" + k + "_0", "avanti", q.c[0], -300, 300) + num(i, "p" + k + "_1", "altezza", q.c[1], 0, 250) + num(i, "p" + k + "_2", "a dx", q.c[2], -300, 300) : ""}${a.punti.length > 2 ? `<button class="btn sm ghost danger" data-av="del-punto" data-i="${i}" data-k="${k}" aria-label="Togli punto">✕</button>` : ""}</div>`).join("") +
+        `<div class="av-row"><button class="btn sm" data-av="add-punto" data-i="${i}">+ Aggiungi punto</button><select data-att="${i}" data-percorso="1"><option value="">Percorso pronto…</option>${AV.PERCORSI.map((x, n) => `<option value="${n}">${esc(x[0])}</option>`).join("")}</select></div>`;
+    }
+    return `<div class="av-att"><div class="av-row"><b style="font-size:13.5px">${esc(t.nome)}</b>${spost}<button class="btn sm ghost danger" data-av="del-att" data-i="${i}" aria-label="Rimuovi">✕</button></div>${c}</div>`;
   }).join("");
   return (l || `<p class="av-note">Nessun attrezzo.</p>`) + `<div class="av-row"><select id="av-new-att">${AV.ATTREZZI.map((a) => `<option value="${a.tipo}">${esc(a.nome)}</option>`).join("")}</select><button class="btn sm" data-av="add-att">+ Aggiungi</button></div>
-    <p class="av-note">Misure in unità del disegno (statura ≈ 170, quindi 1 unità ≈ 1 cm per una persona di 170 cm). Panca, box e parete restano fermi; manubri e bilanciere seguono le mani.</p>`;
+    <p class="av-note">Misure in unità del disegno (statura ≈ 170, quindi 1 unità ≈ 1 cm per una persona di 170 cm). Con “✥ Sposta sul disegno” compaiono maniglie arancioni da trascinare (si muovono nel piano della vista: cambia vista per spostarle in profondità).</p>`;
 }
 
 /* ---------- modifica ---------- */
@@ -174,7 +194,8 @@ function onInput(e) {
   if (t.dataset.sl) { valore(t.dataset.sl, t.value); return; }
   if (t.dataset.att != null && t.type === "number") {
     const a = st.av.att[+t.dataset.att], j = t.dataset.j, v = +t.value; if (!isFinite(v)) return;
-    if (j === "r") a.r = v; else if (j[0] === "c") a.c[+j[1]] = v; else if (j[0] === "s") a.s[+j[1]] = v; else if (j[0] === "d") { a.da = a.da || [60, 60, 0]; a.da[+j[1]] = v; }
+    if (j === "r") a.r = v; else if (j === "rot") a.rot = v; else if (j[0] === "c") a.c[+j[1]] = v; else if (j[0] === "s") a.s[+j[1]] = v;
+    else if (j[0] === "p") { const m = j.match(/^p(\d+)_(\d)$/); const q = a.punti[+m[1]]; if (q.c) q.c[+m[2]] = v; }
     st.mod = true; anteprima();
   }
 }
@@ -194,6 +215,21 @@ function onChange(e) {
     else { setPose(AV.POSE[t.value]()); if (t.value === "seduto" && !st.av.att.some((a) => a.tipo === "sedia")) { const S = AV.solve(fase()); st.av.att.push({ tipo: "sedia", c: [r1(S.J.P[0] - 4), 0, r1(S.J.P[2])], s: [36, r1(S.J.P[1] - 10), 40] }); } }
     st.mod = true; tutto(); return;
   }
+  if (t.dataset.percorso && t.value !== "") {
+    const a = st.av.att[+t.dataset.att], S = AV.solve(fase()), pr = AV.PERCORSI[+t.value][1];
+    // ancoraggio davanti alla figura, all'altezza dei punti del corpo a cui è collegato
+    const corpo = pr.filter((k) => k !== "*").map((k) => AV.puntoCorpo(S, k)).filter(Boolean);
+    const h = corpo.reduce((m, q) => m + q[1], 0) / (corpo.length || 1), z = corpo.reduce((m, q) => m + q[2], 0) / (corpo.length || 1);
+    a.punti = pr.map((k) => (k === "*" ? { c: [r1(S.J.P[0] + 75), r1(h), r1(z)] } : { j: k }));
+    st.mod = true; controlli(); anteprima(); return;
+  }
+  if (t.dataset.att != null && t.dataset.pk != null) {
+    const a = st.av.att[+t.dataset.att], k = +t.dataset.pk;
+    if (t.value === "__fisso") { const S = AV.solve(fase()); const pp = AV.percorso(a, S)[k]; a.punti[k] = { c: (pp ? pp.p : [60, 80, 0]).map((x) => r1(x + 0)) }; if (pp && !a.punti[k].c[0]) a.punti[k].c[0] += 40; }
+    else a.punti[k] = { j: t.value };
+    st.mod = true; controlli(); anteprima(); return;
+  }
+  if (t.dataset.att != null && t.type === "checkbox") { st.av.att[+t.dataset.att][t.dataset.j] = t.checked; st.mod = true; anteprima(); return; }
   if (t.dataset.att != null && t.tagName === "SELECT") { st.av.att[+t.dataset.att][t.dataset.j] = t.value; st.mod = true; anteprima(); }
 }
 function onClick(e) {
@@ -212,7 +248,10 @@ function onClick(e) {
     case "azzera": { const p = fase(); if (p.a) delete p.a[keySel()]; st.mod = true; controlli(); anteprima(); break; }
     case "specchia": specchiaTutto(); st.mod = true; tutto(); break;
     case "add-att": aggiungiAttrezzo(document.getElementById("av-new-att").value); st.mod = true; controlli(); anteprima(); break;
-    case "del-att": st.av.att.splice(+b.dataset.i, 1); st.mod = true; controlli(); anteprima(); break;
+    case "del-att": st.av.att.splice(+b.dataset.i, 1); st.selAtt = -1; st.mod = true; controlli(); anteprima(); break;
+    case "sposta-att": st.selAtt = st.selAtt === +b.dataset.i ? -1 : +b.dataset.i; controlli(); anteprima(); break;
+    case "add-punto": { const a = st.av.att[+b.dataset.i]; const S = AV.solve(fase()); const last = AV.percorso(a, S).pop(); a.punti.push({ c: last ? [r1(last.p[0] + 30), r1(last.p[1]), r1(last.p[2])] : [60, 80, 0] }); st.mod = true; controlli(); anteprima(); break; }
+    case "del-punto": st.av.att[+b.dataset.i].punti.splice(+b.dataset.k, 1); st.mod = true; controlli(); anteprima(); break;
   }
 }
 function specchiaTutto() {
@@ -228,7 +267,7 @@ function aggiungiAttrezzo(tipo) {
     st.av.att.push({ tipo, c, s: t.box.slice() });
   } else if (tipo === "palla") st.av.att.push({ tipo, c: [r1(P[0] - 25), 22, 0], r: 22 });
   else if (tipo === "manubrio" || tipo === "kettlebell") st.av.att.push({ tipo, mano: st.av.att.some((a) => a.tipo === tipo && a.mano === "D") ? "S" : "D" });
-  else if (tipo === "elastico" || tipo === "cavo") st.av.att.push({ tipo, a: "wriD", da: [r1(P[0] + 70), r1(S.J.wriD[1]), r1(S.J.wriD[2])] });
+  else if (tipo === "elastico" || tipo === "cavo") st.av.att.push({ tipo, punti: [{ c: [r1(P[0] + 70), r1(S.J.wriD[1]), r1(S.J.wriD[2])] }, { j: "manoD" }] });
   else st.av.att.push({ tipo });
 }
 // rimuove i campi vuoti prima di salvare
@@ -277,7 +316,9 @@ function bindPrev() {
     const ring = e.target.closest && e.target.closest("[data-ring]");
     const seg = e.target.closest && e.target.closest("[data-seg]");
     dr = { x: e.clientX, y: e.clientY, p0: pS, last: pS, az: st.av.vista.az, el: st.av.vista.el, moved: false, seg: seg && seg.dataset.seg };
-    if (ring && pS) { dr.tipo = "anello"; dr.i = +ring.dataset.ring; }
+    const ah = e.target.closest && e.target.closest("[data-ah]");
+    if (ah && pS) { dr.tipo = "maniglia"; dr.ah = ah.dataset.ah; }
+    else if (ring && pS) { dr.tipo = "anello"; dr.i = +ring.dataset.ring; }
     else if (seg && pS) dr.tipo = "segmento";
     else dr.tipo = "vista";
     if (dr.tipo !== "vista") st.vb = AV.vbDi(st.av); // inquadratura ferma durante il trascinamento
@@ -296,6 +337,15 @@ function bindPrev() {
     if (dr.tipo === "vista") { st.av.vista = { az: dr.az - dx * 0.6, el: Math.max(-20, Math.min(90, dr.el + dy * 0.5)) }; st.mod = true; anteprima(); return; }
     if (!pS) return;
     const key = keySel();
+    if (dr.tipo === "maniglia") {
+      // spostamento nel piano della vista: destra dello schermo = cam.r, alto = cam.u
+      const d = [pS[0] - dr.last[0], pS[1] - dr.last[1]], w = [cam.r[0] * d[0] - cam.u[0] * d[1], cam.r[1] * d[0] - cam.u[1] * d[1], cam.r[2] * d[0] - cam.u[2] * d[1]];
+      const [ia, k] = dr.ah.split(":"); const a = st.av.att[+ia];
+      const c = k === "c" ? a.c : a.punti[+k].c;
+      c[0] = r1(c[0] + w[0]); c[2] = r1(c[2] + w[2]);
+      if (!a.s) c[1] = r1(Math.max(0, c[1] + w[1])); // box e parete restano appoggiati a terra
+      dr.last = pS; st.mod = true; anteprima(); return;
+    }
     if (dr.tipo === "anello") {
       const g = (st.rings || []).find((x) => x.i === dr.i); if (!g) return;
       // tangente dell'anello nel punto più vicino al puntatore: gradi = spostamento lungo la tangente / raggio proiettato
