@@ -207,8 +207,8 @@
   descrizione: "In piedi di fronte all'ancoraggio, braccio abdotto a 90° sul piano scapolare (circa 30° avanti rispetto al piano frontale), gomito a 90°. Si ruota esternamente portando la mano verso l'alto fino alla verticale e si torna lentamente. Riproduce la posizione di caricamento del gesto overhead; richiede di aver già tollerato il lavoro a 0° di abduzione. Variante: prono con manubrio sul lettino.",
   cue: ["Gomito all'altezza della spalla e un po' davanti al corpo", "Ruota senza far scendere il gomito", "Scapola indietro e in basso", "Fase di ritorno lenta: è quella che serve in decelerazione"],
   errori: ["Gomito che scende sotto la spalla", "Iperestensione lombare per raggiungere la verticale", "Spalla che sale verso l'orecchio", "Introdurlo prima di una buona tolleranza a 0°"],
-  progressioni: ["sp-er-pliometrica", "sp-decelerazione-eccentrica", "Isometria oscillante 90/90 (ritmica)"],
-  regressioni: ["sp-er-elastico", "Extrarotazione a 45° di abduzione"],
+  progressioni: ["sp-er-pliometrica", "sp-decelerazione-eccentrica", "cuf-er-90-stabilizzazione-ritmica"],
+  regressioni: ["sp-er-elastico", "cuf-er-90-supino", "cuf-er-90-prono"],
   rif: ["Reinold MM, Escamilla RF, Wilk KE. Current concepts in the scientific and clinical rationale behind exercises for glenohumeral and scapulothoracic musculature. J Orthop Sports Phys Ther 2009;39(2):105-117"]
 },
 {
@@ -226,7 +226,7 @@
   cue: ["Ferma e riparti: niente pausa in basso", "Gomito sempre all'altezza della spalla", "Ritmo veloce ma controllato", "Smetti quando la qualità cala"],
   errori: ["Gomito che cade con la fatica", "Serie troppo lunghe (diventa resistenza, non potenza)", "Introdurlo con dolore o con forza ER ancora insufficiente"],
   progressioni: ["Elastico più resistente", "Esecuzione in semi-inginocchio o in appoggio monopodalico", "sp-decelerazione-eccentrica"],
-  regressioni: ["sp-er-90-90", "Isometria ritmica 90/90"],
+  regressioni: ["sp-er-90-90", "cuf-er-90-stabilizzazione-ritmica"],
   rif: ["Swanik KA et al. The effects of shoulder plyometric training on proprioception and selected muscle performance characteristics. J Shoulder Elbow Surg 2002;11(6):579-586", "Carter AB et al. Effects of high volume upper extremity plyometric training on throwing velocity and functional strength ratios of the shoulder rotators in collegiate baseball players. J Strength Cond Res 2007;21(1):208-215"]
 },
 {
@@ -407,7 +407,7 @@
   descrizione: "In piedi di fronte al muro, avambracci appoggiati con il bordo ulnare, gomiti all'altezza delle spalle. Si fanno scivolare gli avambracci verso l'alto lungo il muro spingendo leggermente nel muro, portando la scapola in rotazione superiore, e si torna lentamente. Attiva il dentato anteriore già sopra i 90° di elevazione con basso carico, quindi indicato nelle fasi iniziali.",
   cue: ["Spingi leggermente il muro con gli avambracci", "Sali facendo ruotare le scapole verso l'esterno", "Coste giù, non inarcare", "Sali solo fin dove non hai dolore"],
   errori: ["Iperestensione lombare per salire", "Spalle alle orecchie", "Avambracci che si staccano dal muro"],
-  progressioni: ["Elastico intorno ai polsi (spinta in fuori)", "Sollevare le mani dal muro in alto (lift-off)", "sp-prono-y"],
+  progressioni: ["cuf-wall-slide-elastico-polsi", "Sollevare le mani dal muro in alto (lift-off)", "sp-prono-y"],
   regressioni: ["sp-flessione-bastone", "Escursione fino a 90°"],
   rif: ["Hardwick DH et al. A comparison of serratus anterior muscle activation during a wall slide exercise and other traditional exercises. J Orthop Sports Phys Ther 2006;36(12):903-910"]
 },
