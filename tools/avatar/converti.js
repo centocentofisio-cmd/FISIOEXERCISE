@@ -102,6 +102,8 @@ for (const def of B.DEFS) {
   const att = attrezzi(props, lays[0].J, T, v0);
   // attrezzi in mano presenti solo nella seconda fase
   if (fr[1]) { const p1 = typeof fr[1].props === "function" ? fr[1].props(lays[1].J) : fr[1].props || []; attrezzi(p1, lays[1].J, T, v0).filter((a) => /manubrio|kettlebell|bilanciere/.test(a.tipo) && !att.some((b) => b.tipo === a.tipo && b.mano === a.mano)).forEach((a) => att.push(a)); }
+  // attrezzi dichiarati a mano nel disegno (es. elastico ad anello tra i polsi, che il disegno 2D non può collegare ai giunti)
+  (def.avatarAtt || []).forEach((x) => att.push(JSON.parse(JSON.stringify(x))));
   const frecce = [];
   for (const m of fr[1] && (fr[1].move || def.move) || []) { const n = nome(typeof m === "string" ? m : m.j); const s = n && segDi(n); if (s && !frecce.includes(s)) frecce.push(s); }
   const av = { v: 1, vista: v0 === "side" ? { az: 90, el: 0 } : v0 === "front" ? { az: 0, el: 0 } : { az: 0, el: 90 }, fasi };
